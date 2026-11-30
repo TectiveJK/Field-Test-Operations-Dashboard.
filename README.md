@@ -118,22 +118,36 @@ On this computer, if Google SSO is not connected, use **Continue as local previe
 
 ## Company sign-in
 
-The live app opens only after Google sign-in as a Tective Workspace user (`@tective.nl`). The Google ID token is checked (signature, audience, issuer, expiry, verified email, and hosted domain `tective.nl`).
+The live app opens only after Google sign-in as a Tective Workspace user (`@tective.nl`). Personal Gmail is refused. The Google ID token is checked (signature, audience, issuer, expiry, verified email, and hosted domain `tective.nl`). Sign out is in the sidebar. After the first sign-in the device stays signed in for 14 days, including offline on the range.
 
-Connect Google (one-time, Tective admin):
+On this computer (`npm run dev`), if Google is not connected, use **Continue as local preview**. That button is not on the live GitHub Pages site.
 
-1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials) create an OAuth client ID, type **Web application**.
-2. Set the OAuth consent screen to **Internal** (Tective Workspace only).
-3. Authorized JavaScript origins:
+### Connect Google (one-time)
+
+Stay signed in as `@tective.nl`. The Cloud project must belong to the **tective.nl** organization so **Internal** is available.
+
+1. Open [Google Auth Platform → Audience](https://console.cloud.google.com/auth/audience). If it says **Google Auth Platform not configured yet**, click **Get started**.
+2. App name: `Field Test Operations Dashboard`. Support and developer emails: your `@tective.nl` address. Audience: **Internal**. Create / Finish.
+3. Left menu **Clients** → **Create client** → **Web application**. Name: `FTOD GitHub Pages`.
+4. Authorized JavaScript origins (no trailing slash):
    - `https://tectivejk.github.io`
    - `http://127.0.0.1:43180`
-4. Authorized redirect URIs:
+5. Authorized redirect URIs (trailing slash required; the GitHub path ends with `Dashboard.` then `/`):
    - `https://tectivejk.github.io/Field-Test-Operations-Dashboard./`
    - `http://127.0.0.1:43180/`
-5. In the GitHub repo: Settings → Secrets and variables → Actions → New repository secret named `GOOGLE_CLIENT_ID`, value = that client ID.
-6. Publish again (`git push github main`) so Pages builds with the secret.
+6. **Create**. Copy the **Client ID** only (ends with `.apps.googleusercontent.com`). This app does not use a client secret.
 
-Do not paste the client ID into chat. The GitHub secret is enough.
+### Where the Client ID goes
+
+Put it in **GitHub**, as a repository secret. Not in a file in this repo, and not in chat.
+
+1. Open [https://github.com/TectiveJK/Field-Test-Operations-Dashboard./settings/secrets/actions](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./settings/secrets/actions)
+2. **New repository secret**
+3. Name (exactly): `GOOGLE_CLIENT_ID`
+4. Value: the Client ID from Google
+5. **Add secret**
+
+Adding the secret does not publish by itself. Pages must build again (`git push github main`, or **Run workflow** on [pages.yml](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/pages.yml) after `0.2.46` is on GitHub `main`).
 
 The Pages files are still a public static site. This gate stops the browser UI for anyone who is not signed in as `@tective.nl`. It does not hide the built files on GitHub.
 
@@ -199,7 +213,11 @@ git push github main
 
 GitHub no longer accepts an account password for `git push`. If the prompt asks for a password and then prints `Invalid username or token`, use a personal access token or SSH. Do not type the GitHub website password.
 
-**HTTPS token:** at https://github.com/settings/tokens create a **classic** token with the `repo` scope (Generate new token (classic)). Git still labels the prompt `Password` — paste the token there, not the GitHub website password. The token starts with `ghp_`. Username is `TectiveJK` (not the email). If a previous password is stored, clear it first:
+**HTTPS token:** at https://github.com/settings/tokens create a **classic** token with **`repo` and `workflow`** (Generate new token (classic)). `workflow` is required because this repo updates `.github/workflows/pages.yml`. Without it GitHub rejects the push:
+
+`refusing to allow a Personal Access Token to create or update workflow ... without workflow scope`
+
+Git still labels the prompt `Password` — paste the token there, not the GitHub website password. The token starts with `ghp_`. Username is `TectiveJK` (not the email). If a previous password is stored, or the old token lacked `workflow`, update that token (or make a new one) and clear the stored password first:
 
 ```bash
 printf "protocol=https\nhost=github.com\nusername=TectiveJK\n\n" | git credential reject
@@ -308,7 +326,7 @@ npm run typecheck
 
 ## Status
 
-**0.2.46** Company SSO: the hub opens only with an `@tective.nl` Google Workspace account. Header `v0.2.46`. Publish with `git pull origin main && git push github main`. Add GitHub Actions secret `GOOGLE_CLIENT_ID` before the live site can complete Google sign-in.
+**0.2.46** Company SSO: the hub opens only with an `@tective.nl` Google Workspace account. Header `v0.2.46`. GitHub Actions secret `GOOGLE_CLIENT_ID` (the Google OAuth Client ID, not pasted into this repo). A GitHub classic token for `git push github main` needs **`repo` and `workflow`**. Publish with `git pull origin main && git push github main`.
 
 **0.2.45** GNSS denied logs has a green 0–100 h bar above the hours window, with hours still needed to reach 100 h. Header `v0.2.45`. Publish with `git pull origin main && git push github main`.
 
