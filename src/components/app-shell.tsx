@@ -11,11 +11,14 @@ import {
   Cpu,
   FileText,
   LayoutGrid,
+  LogOut,
   Menu,
   RotateCcw,
   Satellite,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { useSso } from "@/components/sso-gate";
+import { ALLOWED_EMAIL_DOMAIN } from "@/lib/sso";
 import { LogIssueDialog } from "@/components/log-issue-dialog";
 import { OfflineBanner } from "@/components/offline-banner";
 import { WeatherWidget } from "@/components/weather-widget";
@@ -72,6 +75,7 @@ function AppShellView({
   const pathname = usePathname();
   const hrefOf = (path: string) => `${path}${query}`;
   const { state, reset } = useHub();
+  const { session, signOut } = useSso();
   const now = useNow();
   const [menuOpen, setMenuOpen] = useState(false);
   const open = openIssues(state).length;
@@ -119,6 +123,9 @@ function AppShellView({
           })}
         </nav>
         <div className="border-t border-slate-300/80 p-3">
+          <p className="mb-2 truncate font-mono text-[11px] text-slate-500" title={session.email}>
+            {session.email}
+          </p>
           <Button
             variant="outline"
             className="w-full justify-start bg-white"
@@ -130,11 +137,24 @@ function AppShellView({
             <RotateCcw data-icon="inline-start" />
             Reset to source apps
           </Button>
+          <Button
+            variant="outline"
+            className="mt-2 w-full justify-start bg-white"
+            onClick={signOut}
+          >
+            <LogOut data-icon="inline-start" />
+            Sign out
+          </Button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
         <OfflineBanner />
+        {session.source === "local-preview" ? (
+          <p className="border-b border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 sm:px-5">
+            Local preview on this computer — not company SSO. Live Pages requires @{ALLOWED_EMAIL_DOMAIN}.
+          </p>
+        ) : null}
         <header className="sticky top-0 z-20 border-b border-slate-300/80 bg-[#f3f4f6]/95 backdrop-blur">
           <div className="flex flex-wrap items-center gap-3 px-3 py-3 sm:px-5">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -173,6 +193,9 @@ function AppShellView({
                   })}
                 </nav>
                 <div className="px-3 pt-3">
+                  <p className="mb-1 truncate font-mono text-[11px] text-slate-500" title={session.email}>
+                    {session.email}
+                  </p>
                   <p className="mb-2 font-mono text-[11px] text-slate-500">v{APP_VERSION}</p>
                   <Button
                     variant="outline"
@@ -185,6 +208,17 @@ function AppShellView({
                   >
                     <RotateCcw data-icon="inline-start" />
                     Reset to source apps
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="mt-2 w-full justify-start bg-white"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      signOut();
+                    }}
+                  >
+                    <LogOut data-icon="inline-start" />
+                    Sign out
                   </Button>
                 </div>
               </SheetContent>

@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml/badge.svg)](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml)
 
-**Current version:** `0.2.45`
+**Current version:** `0.2.46`
 
 ## Open the app
 
 **[Open Field Test Operations Dashboard](https://tectivejk.github.io/Field-Test-Operations-Dashboard./)**
 
-That is the live GitHub Pages app (**0.2.45** after you publish). GitHub `main` and Origin are on the same commit after `git push github main`. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.45`. Today shows the last **scored** SIM run from the Gitea SIM Flight Testing app on this computer, next to the latest field report. Last successful `.deb` names are the four Jenkins packages currently saved in that SIM app (`mission-planner_1.0.0+92a96e6-b100_amd64.deb`, `skycommand-db_1.0.0+0b42dc1-b4_amd64.deb`, `tective-simulator_0.1.0+92a96e6.b100_amd64.deb`, `web-ground-control_0.0.1-0b42dc1.deb`). **GNSS denied logs** sits between Deploy and Reports with the GNSS_Denied_Flight_Log.xlsx campaign (65 flights, 641 min). Import a field-test PDF or Word file to add GNSS-denied minutes and hours to that window. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.45` Safari link under iPhone / iPad.
+That is the live GitHub Pages app (**0.2.46** after you publish). GitHub `main` and Origin are on the same commit after `git push github main`. Sign in with your **@tective.nl** Google Workspace account. Personal Gmail is refused. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.46`. Today shows the last **scored** SIM run from the Gitea SIM Flight Testing app on this computer, next to the latest field report. Last successful `.deb` names are the four Jenkins packages currently saved in that SIM app (`mission-planner_1.0.0+92a96e6-b100_amd64.deb`, `skycommand-db_1.0.0+0b42dc1-b4_amd64.deb`, `tective-simulator_0.1.0+92a96e6.b100_amd64.deb`, `web-ground-control_0.0.1-0b42dc1.deb`). **GNSS denied logs** sits between Deploy and Reports with the GNSS_Denied_Flight_Log.xlsx campaign (65 flights, 641 min). Import a field-test PDF or Word file to add GNSS-denied minutes and hours to that window. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.46` Safari link under iPhone / iPad.
 
 Daily command center for Tective field-test operations. Built for a Field Test Engineer / Operator working with **SkyCommand**, **SkyHive**, **PX4**, **QGroundControl** and **ReFly**.
 
@@ -30,7 +30,7 @@ It is a responsive web app for **iPhone**, **iPad** and **Linux**. After the fir
 
 ## Repositories
 
-The same codebase lives in two places. They are in sync at `0.2.45` after you publish. Publish later Origin commits with `git push github main`.
+The same codebase lives in two places. They are in sync at `0.2.46` after you publish. Publish later Origin commits with `git push github main`.
 
 | Copy | URL | Role |
 | --- | --- | --- |
@@ -95,7 +95,8 @@ Every module uses the same objects. That is the foundation for adding more later
 - **Evidence organizer**: attach a filename on the pad even when you cannot upload the file
 - **Test comparison**: two runs of the same mission, including result, configuration and measurements (manual entry now; ULog parsing later)
 - **Update location** on Fleet and Deploy writes the company Hardware locator list. The locator app updates too, and a location change in the locator shows on Fleet. Fleet shows every locator item, not only airframes.
-- **Laptop and iPhone share one live copy** of hub ticks, issues, the latest field report, the last SIM run, and SIM `.deb` artifact names. Hardware locations already use the locator list. **Add flight** / **Add test** on Plan writes the Upcoming board, so that app sees it too. Leave SIM Flight Testing running on the laptop. A scored run or a **Last successful artifacts** save is copied onto this hub immediately, then the phone picks it up. After a reporter save, open this hub on the laptop, or import the Share text / Print PDF on Reports. No login.
+- **Company SSO**: only `@tective.nl` Google Workspace accounts. Sign out is in the sidebar. After the first sign-in the device stays signed in for 14 days, including offline on the range.
+- **Laptop and iPhone share one live copy** of hub ticks, issues, the latest field report, the last SIM run, and SIM `.deb` artifact names. Hardware locations already use the locator list. **Add flight** / **Add test** on Plan writes the Upcoming board, so that app sees it too. Leave SIM Flight Testing running on the laptop. A scored run or a **Last successful artifacts** save is copied onto this hub immediately, then the phone picks it up. After a reporter save, open this hub on the laptop, or import the Share text / Print PDF on Reports.
 - **Reset to source apps** reloads Reporter equipment and the latest field report, Hardware locator locations, the SIM catalog, the Upcoming flights board, and the last shared SIM FAIL / BLOCKED items. It does not invent a test day.
 - **Export PDF** on Today, Plan, Tests, Fleet, Issues, Deploy and GNSS denied logs writes that page. **Export PDF** on Reports writes all eight pages.
 - Header **weather** for the Delft site: condition, °C, wind m/s and gusts from Open-Meteo. Last reading is kept for offline.
@@ -112,6 +113,29 @@ npm run dev
 ```
 
 Open http://127.0.0.1:43180
+
+On this computer, if Google SSO is not connected, use **Continue as local preview**. That path is blocked on the live GitHub Pages site.
+
+## Company sign-in
+
+The live app opens only after Google sign-in as a Tective Workspace user (`@tective.nl`). The Google ID token is checked (signature, audience, issuer, expiry, verified email, and hosted domain `tective.nl`).
+
+Connect Google (one-time, Tective admin):
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials) create an OAuth client ID, type **Web application**.
+2. Set the OAuth consent screen to **Internal** (Tective Workspace only).
+3. Authorized JavaScript origins:
+   - `https://tectivejk.github.io`
+   - `http://127.0.0.1:43180`
+4. Authorized redirect URIs:
+   - `https://tectivejk.github.io/Field-Test-Operations-Dashboard./`
+   - `http://127.0.0.1:43180/`
+5. In the GitHub repo: Settings → Secrets and variables → Actions → New repository secret named `GOOGLE_CLIENT_ID`, value = that client ID.
+6. Publish again (`git push github main`) so Pages builds with the secret.
+
+Do not paste the client ID into chat. The GitHub secret is enough.
+
+The Pages files are still a public static site. This gate stops the browser UI for anyone who is not signed in as `@tective.nl`. It does not hide the built files on GitHub.
 
 ## Clone from Origin
 
@@ -219,8 +243,9 @@ git push origin main
 
 1. Open **Safari** (not Chrome).
 2. Go to https://tectivejk.github.io/Field-Test-Operations-Dashboard./
-3. Tap Share → **Add to Home Screen**.
-4. Open **FTOD** from the home screen.
+3. Tap **Sign in with Google** and use your `@tective.nl` account.
+4. Tap Share → **Add to Home Screen**.
+5. Open **FTOD** from the home screen.
 
 Hub ticks, the latest field report, the last SIM run, and artifact names are shared with the laptop. Flights and tests you add on Plan write the Upcoming board, so that app and other phones see them.
 
@@ -228,9 +253,9 @@ The iPhone home-screen app cannot read the local SIM Flight Testing server or Dr
 
 Safari keeps a home-screen copy of the app. After GitHub Actions is green, open this URL **in Safari** (not Chrome, and not the home-screen icon first):
 
-https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.45
+https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.46
 
-Pull down to refresh until the header shows `v0.2.45`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
+Pull down to refresh until the header shows `v0.2.46`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
 
 1. Swipe FTOD out of the app switcher, then open it again.
 2. Last resort: delete the home-screen icon and Add to Home Screen from Safari again.
@@ -265,6 +290,9 @@ src/lib/sim-import.ts last SIM FAIL / BLOCKED run from the Gitea SIM app → iss
 src/lib/weather.ts    Delft Open-Meteo reading (condition, °C, wind, gusts)
 src/lib/seed.ts       hub snapshot built from those apps
 src/lib/store.tsx     local persistence
+src/lib/sso.ts        @tective.nl Google Workspace gate
+src/lib/google-id-token.ts  Google ID token checks
+src/components/sso-gate.tsx sign-in screen
 public/sw.js          offline cache
 ```
 
@@ -279,6 +307,8 @@ npm run typecheck
 ```
 
 ## Status
+
+**0.2.46** Company SSO: the hub opens only with an `@tective.nl` Google Workspace account. Header `v0.2.46`. Publish with `git pull origin main && git push github main`. Add GitHub Actions secret `GOOGLE_CLIENT_ID` before the live site can complete Google sign-in.
 
 **0.2.45** GNSS denied logs has a green 0–100 h bar above the hours window, with hours still needed to reach 100 h. Header `v0.2.45`. Publish with `git pull origin main && git push github main`.
 

@@ -27,6 +27,8 @@ jobs:
         env:
           GITHUB_PAGES: "1"
           NEXT_PUBLIC_BASE_PATH: "/Field-Test-Operations-Dashboard."
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
       - name: Publish to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
