@@ -183,10 +183,11 @@ git remote set-url github https://TectiveJK@github.com/TectiveJK/Field-Test-Oper
 git push github main
 ```
 
-**SSH:** if this PC already has a GitHub SSH key:
+**SSH:** only if this PC already has a key on https://github.com/settings/keys. `Permission denied (publickey)` means it does not — switch back to the HTTPS token remote above, or create a key, add the `.pub` file on that GitHub page, then:
 
 ```bash
 git remote set-url github git@github.com:TectiveJK/Field-Test-Operations-Dashboard..git
+ssh -T git@github.com
 git push github main
 ```
 
