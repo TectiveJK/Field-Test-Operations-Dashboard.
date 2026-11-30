@@ -1,4 +1,4 @@
-const APP_VERSION = "0.2.44";
+const APP_VERSION = "0.2.45";
 const CACHE = `ftod-shell-${APP_VERSION}`;
 const BASE = self.location.pathname.replace(/\/sw\.js$/, "");
 const SHELL = [

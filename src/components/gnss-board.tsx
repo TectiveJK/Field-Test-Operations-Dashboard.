@@ -4,10 +4,13 @@ import { useMemo, useState } from "react";
 import { ExportPdfButton } from "@/components/export-pdf-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Progress, ProgressLabel } from "@/components/ui/progress";
 import {
   droneSummaries,
   formatHours,
+  GNSS_HOUR_TARGET,
   gnssFlightsFromFile,
+  gnssHourProgress,
   gnssTotals,
   type GnssFlight,
 } from "@/lib/gnss-log";
@@ -16,6 +19,7 @@ import { useHub } from "@/lib/store";
 function TotalsWindow({ flights }: { flights: GnssFlight[] }) {
   const totals = gnssTotals(flights);
   const importedMinutes = gnssTotals(flights.filter((item) => item.imported)).minutes;
+  const progress = gnssHourProgress(totals.hours);
   return (
     <Card className="border-blue-200 bg-white">
       <CardHeader className="pb-2">
@@ -23,7 +27,7 @@ function TotalsWindow({ flights }: { flights: GnssFlight[] }) {
         <CardTitle>Recorded GNSS-denied time</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500">FLIGHTS</p>
             <p className="mt-1 font-mono text-3xl font-semibold text-slate-900">{totals.flights}</p>
@@ -34,13 +38,36 @@ function TotalsWindow({ flights }: { flights: GnssFlight[] }) {
               {totals.minutes.toLocaleString("en-GB", { maximumFractionDigits: 1 })}
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500">HOURS</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 sm:text-3xl">
-              {totals.hours.toFixed(2)}
-            </p>
-            <p className="text-xs text-slate-600">{formatHours(totals.hours)}</p>
-          </div>
+        </div>
+        <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <Progress
+            value={progress.value}
+            max={progress.target}
+            getAriaValueText={(formatted) =>
+              `${formatted} of ${progress.target} GNSS-denied hours`
+            }
+            className="flex-col gap-1.5 [&_[data-slot=progress-indicator]]:bg-emerald-600 [&_[data-slot=progress-track]]:h-3 [&_[data-slot=progress-track]]:bg-emerald-100"
+          >
+            <div className="flex w-full items-end justify-between gap-3">
+              <p className="font-mono text-xs font-medium text-slate-600">0 h</p>
+              <ProgressLabel className="text-center text-[11px] font-semibold tracking-[0.18em] text-slate-500">
+                Toward {GNSS_HOUR_TARGET} h
+              </ProgressLabel>
+              <p className="font-mono text-xs font-medium text-slate-600">{GNSS_HOUR_TARGET} h</p>
+            </div>
+          </Progress>
+          <p className="mt-2 text-sm text-slate-700">
+            {progress.remaining > 0
+              ? `${progress.flown.toFixed(2)} / ${progress.target} h · ${progress.remaining.toFixed(2)} h still needed to reach ${progress.target} h`
+              : `${progress.flown.toFixed(2)} h recorded · ${progress.target} h GNSS-denied target reached`}
+          </p>
+        </div>
+        <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500">HOURS</p>
+          <p className="mt-1 font-mono text-2xl font-semibold text-slate-900 sm:text-3xl">
+            {totals.hours.toFixed(2)}
+          </p>
+          <p className="text-xs text-slate-600">{formatHours(totals.hours)}</p>
         </div>
         <p className="mt-3 text-xs text-slate-600">
           From GNSS_Denied_Flight_Log.xlsx

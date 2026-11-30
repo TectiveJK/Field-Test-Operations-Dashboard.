@@ -18,6 +18,7 @@ import {
 import {
   droneSummaries,
   formatHours,
+  gnssHourProgress,
   gnssTotals,
   type GnssFlight,
 } from "@/lib/gnss-log";
@@ -539,6 +540,7 @@ function reportsOnlySections(state: HubState): PdfSection[] {
 function gnssSections(flights: GnssFlight[]): PdfSection[] {
   const totals = gnssTotals(flights);
   const drones = droneSummaries(flights);
+  const progress = gnssHourProgress(totals.hours);
   return [
     {
       heading: "GNSS-denied totals",
@@ -549,6 +551,10 @@ function gnssSections(flights: GnssFlight[]): PdfSection[] {
             `Flights: ${totals.flights}`,
             `Minutes: ${totals.minutes}`,
             `Hours: ${formatHours(totals.hours)}`,
+            `Toward ${progress.target} h: ${progress.flown.toFixed(2)} / ${progress.target} h`,
+            progress.remaining > 0
+              ? `${progress.remaining.toFixed(2)} h still needed to reach ${progress.target} h`
+              : `${progress.target} h GNSS-denied target reached`,
           ],
         },
       ],

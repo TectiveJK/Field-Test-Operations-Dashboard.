@@ -43,6 +43,16 @@ export type GnssTotals = {
   withoutDuration: number;
 };
 
+export const GNSS_HOUR_TARGET = 100;
+
+export function gnssHourProgress(hours: number) {
+  const flown = Number.isFinite(hours) ? Math.max(0, hours) : 0;
+  const remaining = Math.max(0, GNSS_HOUR_TARGET - flown);
+  const value = Math.min(flown, GNSS_HOUR_TARGET);
+  const percent = (value / GNSS_HOUR_TARGET) * 100;
+  return { flown, remaining, value, percent, target: GNSS_HOUR_TARGET };
+}
+
 export function flightKey(item: GnssFlight) {
   return `${item.date}|${item.drone}|${item.time}|${item.source}|${item.notes}`;
 }
