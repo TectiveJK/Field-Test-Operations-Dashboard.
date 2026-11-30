@@ -1,5 +1,5 @@
 import { SUITE } from "@/lib/sim-suite";
-import { isAirframe, type HubState, type Issue, type RunResult, type SoftwareBuild, type TestRun } from "@/lib/types";
+import { isAirframe, type Evidence, type HubState, type Issue, type RunResult, type SoftwareBuild, type TestRun } from "@/lib/types";
 
 export const SIM_STORE_KEY = "sim-flight-testing-store-v1";
 export const SIM_CACHE_KEY = "tective-ftod-sim-live-v1";
@@ -29,6 +29,16 @@ export type SimRun = {
   artifacts?: SimArtifact[];
 };
 
+export type SimLogHit = {
+  drone?: string;
+  service?: string;
+  filename: string;
+  rel?: string;
+  startedAt?: string;
+  size?: number;
+  snippet?: string;
+};
+
 export type SimResult = {
   id: string;
   testRunId: string;
@@ -37,6 +47,7 @@ export type SimResult = {
   notes?: string;
   executedAt?: string;
   tester?: string;
+  logs?: SimLogHit[];
 };
 
 export type SimStore = {
@@ -47,10 +58,16 @@ export type SimStore = {
 
 const ISSUE_PREFIX = "ISS-SIM-";
 const RUN_PREFIX = "simrun-";
+const EVIDENCE_PREFIX = "ev-sim-";
 const REPORT_ID = "rep-sim-latest";
 
 const CATALOG_DEFAULT_MARK = "b9c924f";
-const CATALOG_PACKAGE_NAMES = ["web-ground-control", "mission-planner", "tective-simulator"];
+const JENKINS_PACKAGE_NAMES = [
+  "mission-planner",
+  "skycommand-db",
+  "tective-simulator",
+  "web-ground-control",
+] as const;
 
 function asArtifact(raw: unknown): SimArtifact | null {
   if (!raw || typeof raw !== "object") return null;
@@ -68,31 +85,153 @@ function parseArtifacts(raw: unknown): SimArtifact[] {
   return raw.map(asArtifact).filter((item): item is SimArtifact => item !== null);
 }
 
+function asLog(raw: unknown): SimLogHit | null {
+  if (!raw || typeof raw !== "object") return null;
+  const item = raw as Partial<SimLogHit>;
+  const filename = String(item.filename ?? "").trim();
+  if (!filename) return null;
+  return {
+    drone: String(item.drone ?? "").trim(),
+    service: String(item.service ?? "").trim(),
+    filename,
+    rel: String(item.rel ?? "").trim(),
+    startedAt: String(item.startedAt ?? "").trim(),
+    size: Number(item.size) || 0,
+    snippet: String(item.snippet ?? ""),
+  };
+}
+
+function parseLogs(raw: unknown): SimLogHit[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(asLog).filter((item): item is SimLogHit => item !== null);
+}
+
+export function simLogRelFromNotes(notes: string): string {
+  return (
+    notes
+      .split("\n")
+      .find((line) => line.startsWith("path: "))
+      ?.slice(6)
+      .trim() || ""
+  );
+}
+
+export function simLogFileUrl(rel: string) {
+  const query = `rel=${encodeURIComponent(rel)}`;
+  if (typeof window !== "undefined" && window.location.protocol === "http:") {
+    return `${window.location.origin}/api/sim-local/sim-logs/file/?${query}`;
+  }
+  return `${SIM_APP_URL}/api/sim-logs/file?${query}`;
+}
+
+export async function downloadSimLog(rel: string, filename: string) {
+  const response = await fetch(simLogFileUrl(rel));
+  if (!response.ok) {
+    throw new Error(`Could not download ${filename || "log"}`);
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename || "sim.log";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(objectUrl);
+}
+
 export function isCatalogDefaultArtifacts(arts: SimArtifact[]): boolean {
   return arts.length > 0 && arts.every((item) => item.filename.includes(CATALOG_DEFAULT_MARK));
+}
+
+export function isJenkinsArtifacts(arts: SimArtifact[]): boolean {
+  if (arts.length !== JENKINS_PACKAGE_NAMES.length) return false;
+  const names = new Set(arts.map((item) => item.packageName));
+  return JENKINS_PACKAGE_NAMES.every((name) => names.has(name));
 }
 
 function artifactListScore(arts: SimArtifact[]): number {
   if (!arts.length) return 0;
   const updatedFiles = arts.filter((item) => !item.filename.includes(CATALOG_DEFAULT_MARK)).length;
-  const renamed = arts.filter((item) => !CATALOG_PACKAGE_NAMES.includes(item.packageName)).length;
-  return updatedFiles * 100 + renamed * 50 + arts.length;
+  if (isJenkinsArtifacts(arts)) return 10000 + updatedFiles * 100;
+  return updatedFiles * 10 + arts.length;
+}
+
+function artifactFingerprint(arts: SimArtifact[]): string {
+  return arts
+    .map((item) => `${item.packageName}:${item.filename}`)
+    .sort()
+    .join("|");
+}
+
+function runArtifactFingerprint(run: SimRun | null | undefined) {
+  return artifactFingerprint(parseArtifacts(run?.artifacts));
+}
+
+function matchesOlderRun(store: SimStore, fingerprint: string, exceptRunId?: string) {
+  if (!fingerprint) return false;
+  return store.runs.some(
+    (run) => run.id !== exceptRunId && runArtifactFingerprint(run) === fingerprint
+  );
 }
 
 export function liveArtifacts(store: SimStore): SimArtifact[] {
   const current = parseArtifacts(store.artifacts);
-  if (current.length) return current;
   const run = latestSimRun(store);
-  return parseArtifacts(run?.artifacts);
+  const runArts = parseArtifacts(run?.artifacts);
+  if (isJenkinsArtifacts(current)) return current;
+  if (isJenkinsArtifacts(runArts)) return runArts;
+  if (current.length && runArts.length) {
+    const currentFp = artifactFingerprint(current);
+    const runFp = artifactFingerprint(runArts);
+    if (currentFp !== runFp && matchesOlderRun(store, currentFp, run?.id)) {
+      return runArts;
+    }
+    return current;
+  }
+  if (current.length) return current;
+  return runArts;
 }
 
-function preferArtifactList(live: SimStore, fallback: SimStore): SimArtifact[] {
-  const a = parseArtifacts(live.artifacts);
-  const b = parseArtifacts(fallback.artifacts);
-  if (a.length && !isCatalogDefaultArtifacts(a)) return a;
-  if (b.length && !isCatalogDefaultArtifacts(b)) return b;
-  if (artifactListScore(a) >= artifactListScore(b)) return a.length ? a : b;
-  return b;
+export function liveArtifactsKey(store: SimStore | null): string {
+  return store ? artifactFingerprint(liveArtifacts(store)) : "";
+}
+
+export function storedArtifactsKey(store: SimStore | null): string {
+  return store ? artifactFingerprint(parseArtifacts(store.artifacts)) : "";
+}
+
+function preferArtifactList(left: SimStore, right: SimStore): SimArtifact[] {
+  const liveA = liveArtifacts(left);
+  const liveB = liveArtifacts(right);
+  if (!liveA.length) return liveB;
+  if (!liveB.length) return liveA;
+  if (isJenkinsArtifacts(liveA) !== isJenkinsArtifacts(liveB)) {
+    return isJenkinsArtifacts(liveA) ? liveA : liveB;
+  }
+
+  const leftRun = latestSimRun(left);
+  const rightRun = latestSimRun(right);
+  const leftTime = Date.parse(leftRun?.startedAt || "") || 0;
+  const rightTime = Date.parse(rightRun?.startedAt || "") || 0;
+  if (leftTime !== rightTime) return leftTime > rightTime ? liveA : liveB;
+
+  const scoreA = artifactListScore(liveA);
+  const scoreB = artifactListScore(liveB);
+  if (scoreA !== scoreB) return scoreA > scoreB ? liveA : liveB;
+
+  const leftStale = matchesOlderRun(left, artifactFingerprint(liveA), leftRun?.id);
+  const rightStale = matchesOlderRun(right, artifactFingerprint(liveB), rightRun?.id);
+  if (leftStale !== rightStale) return leftStale ? liveB : liveA;
+  return liveA;
+}
+
+export function withSimAppArtifacts(base: SimStore | null, simApp: SimStore | null): SimStore | null {
+  if (!simApp) return base;
+  const arts = liveArtifacts(simApp);
+  if (!arts.length) return base ?? simApp;
+  if (!base) return { ...simApp, artifacts: arts };
+  return { ...base, artifacts: arts };
 }
 
 export function asStore(raw: unknown): SimStore | null {
@@ -112,6 +251,7 @@ export function asStore(raw: unknown): SimStore | null {
       ...result,
       status: asStatus(result.status),
       notes: result.notes ?? "",
+      logs: parseLogs(result.logs),
     })),
   };
 }
@@ -145,6 +285,7 @@ export function slimSimStore(store: SimStore | null): SimStore | null {
       notes: result.notes,
       executedAt: result.executedAt,
       tester: result.tester,
+      logs: parseLogs(result.logs),
     })),
   };
 }
@@ -217,7 +358,7 @@ export async function fetchLocalSimStore(): Promise<SimStore | null> {
   for (const url of localSimUrls()) {
     try {
       const target = `${url}${url.includes("?") ? "&" : "?"}t=${stamp}`;
-      const response = await fetch(target, { signal: AbortSignal.timeout(1500) });
+      const response = await fetch(target, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) continue;
       const store = slimSimStore(storeFromSimPayload(await response.json()));
       if (store) return store;
@@ -279,7 +420,11 @@ export function simKey(store: SimStore | null): string {
   const artifacts = liveArtifacts(store)
     .map((item) => item.filename)
     .join("|");
-  return `${run?.startedAt ?? ""}|${run?.id ?? ""}|${scored.length}|${statusMark(store, run?.id)}|${artifacts}`;
+  const logs = scored
+    .flatMap((result) => result.logs ?? [])
+    .map((item) => item.filename)
+    .join("|");
+  return `${run?.startedAt ?? ""}|${run?.id ?? ""}|${scored.length}|${statusMark(store, run?.id)}|${artifacts}|${logs}`;
 }
 
 function resultRank(status: string | undefined) {
@@ -299,13 +444,16 @@ function mergeResults(left: SimResult[], right: SimResult[]): SimResult[] {
     }
     const nextRank = resultRank(result.status);
     const prevRank = resultRank(previous.status);
+    const logs = parseLogs(result.logs).length ? result.logs : previous.logs;
     if (nextRank > prevRank) {
-      map.set(key, result);
+      map.set(key, { ...result, logs });
       continue;
     }
     if (nextRank === prevRank && (result.executedAt || "") > (previous.executedAt || "")) {
-      map.set(key, result);
+      map.set(key, { ...result, logs });
+      continue;
     }
+    map.set(key, { ...previous, logs });
   }
   return [...map.values()];
 }
@@ -369,7 +517,21 @@ export function summarizeSim(store: SimStore | null): SimRunSummary | null {
   const scoredRun = latestScoredSimRun(store);
   const latest = latestSimRun(store);
   const run = scoredRun ?? latest;
-  if (!run) return null;
+  const artifacts = artifactsOf(store, run);
+  if (!run) {
+    if (!artifacts.length) return null;
+    return {
+      name: "Last successful artifacts",
+      startedAt: "",
+      tester: "",
+      passed: 0,
+      failed: 0,
+      blocked: 0,
+      scored: 0,
+      artifacts,
+      openRunName: "",
+    };
+  }
   const scored = scoredResults(store, run.id);
   const openRunName = latest && scoredRun && latest.id !== scoredRun.id ? latest.name : "";
   return {
@@ -380,7 +542,7 @@ export function summarizeSim(store: SimStore | null): SimRunSummary | null {
     failed: scored.filter((result) => result.status === "failed").length,
     blocked: scored.filter((result) => result.status === "blocked").length,
     scored: scored.length,
-    artifacts: artifactsOf(store, run),
+    artifacts,
     openRunName,
   };
 }
@@ -394,15 +556,16 @@ export function buildFromSim(store: SimStore, run: SimRun | null): SoftwareBuild
   const skyCommand = fileFor(artifacts, "web-ground-control");
   const gcs = fileFor(artifacts, "mission-planner");
   const autonomyNode = fileFor(artifacts, "tective-simulator") || fileFor(artifacts, "autonomy-node");
-  if (!skyCommand && !gcs && !autonomyNode) return null;
-  const stamp = [skyCommand, gcs, autonomyNode].filter(Boolean).join(" ").replaceAll(/[^a-z0-9]+/gi, "-").slice(0, 56);
+  const skyHive = fileFor(artifacts, "skycommand-db");
+  if (!skyCommand && !gcs && !autonomyNode && !skyHive) return null;
+  const stamp = [skyCommand, gcs, autonomyNode, skyHive].filter(Boolean).join(" ").replaceAll(/[^a-z0-9]+/gi, "-").slice(0, 56);
   return {
     id: `sim-${stamp || "packages"}`,
     label: "SIM Flight Testing packages",
     jenkins: "",
     px4: "",
     skyCommand,
-    skyHive: "",
+    skyHive,
     gcs,
     autonomyNode,
     notes: run
@@ -443,7 +606,35 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
     (result) => result.status === "failed" || result.status === "blocked"
   );
 
+  const incomingEvidence: Evidence[] = problems.flatMap((result) =>
+    (result.logs ?? []).map((log, index) => ({
+      id: `${EVIDENCE_PREFIX}${result.testCaseId}-${index}`,
+      kind: "SIM log" as const,
+      filename: log.filename,
+      droneId: null,
+      testRunId: `${RUN_PREFIX}${run.id}-${result.testCaseId}`,
+      issueId: `${ISSUE_PREFIX}${result.testCaseId}`,
+      buildId,
+      notes: [
+        log.rel ? `path: ${log.rel}` : "",
+        [log.drone, log.service].filter(Boolean).join(" · "),
+        log.snippet?.trim() || "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    })),
+  );
+  const sameRun = next.runs.some((item) => item.id.startsWith(`${RUN_PREFIX}${run.id}-`));
+  const simEvidence = incomingEvidence.length
+    ? incomingEvidence
+    : sameRun
+      ? next.evidence.filter((item) => item.id.startsWith(EVIDENCE_PREFIX))
+      : [];
+
   const simRuns: TestRun[] = scored.map((result) => {
+    const evidenceIds = simEvidence
+      .filter((item) => item.testRunId === `${RUN_PREFIX}${run.id}-${result.testCaseId}`)
+      .map((item) => item.id);
     return {
       id: `${RUN_PREFIX}${run.id}-${result.testCaseId}`,
       testCaseId: result.testCaseId,
@@ -467,7 +658,7 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
         result.status === "failed" || result.status === "blocked"
           ? [`${ISSUE_PREFIX}${result.testCaseId}`]
           : [],
-      evidenceIds: [],
+      evidenceIds,
       reportId: REPORT_ID,
     };
   });
@@ -491,11 +682,17 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
         mission?.procedure ?? "Fly the mission in SkyCommand, then record the result in SIM Flight Testing.",
       ]).join("\n"),
       expected: testCase?.expected || mission?.expectedBehavior || "",
-      actual:
+      actual: [
         result.notes?.trim() ||
-        (failed
-          ? "FAIL in the last SIM Flight Testing run. No notes were written."
-          : "BLOCKED in the last SIM Flight Testing run. No notes were written."),
+          (failed
+            ? "FAIL in the last SIM Flight Testing run. No notes were written."
+            : "BLOCKED in the last SIM Flight Testing run. No notes were written."),
+        (result.logs ?? []).length
+          ? `Matched SIM log: ${(result.logs ?? []).map((item) => item.filename).join(", ")}.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
       assignee: result.tester || run.tester || next.operator,
       retestResult: failed
         ? `Retest ${testCase?.name ?? result.testCaseId} on the next SIM run.`
@@ -533,5 +730,6 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
     runs: [...simRuns, ...next.runs.filter((item) => !item.id.startsWith(RUN_PREFIX))],
     issues: [...simIssues, ...next.issues.filter((item) => !item.id.startsWith(ISSUE_PREFIX))],
     reports: [report, ...next.reports.filter((item) => item.id !== REPORT_ID)],
+    evidence: [...simEvidence, ...next.evidence.filter((item) => !item.id.startsWith(EVIDENCE_PREFIX))],
   };
 }

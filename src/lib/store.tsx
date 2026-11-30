@@ -58,6 +58,7 @@ import {
   SIM_STORE_KEY,
   simKey,
   slimSimStore,
+  withSimAppArtifacts,
   type SimStore,
 } from "@/lib/sim-import";
 import {
@@ -415,7 +416,10 @@ async function refreshAll() {
     }
     const [upcoming, hardware, remote] = await restPromise;
     unlockSimIfPublished(remote?.sim ?? null);
-    const chosenSim = liveSim(apiIsCurrent ? localApiSim ?? earlySim : lastSim, remote?.sim ?? null);
+    const chosenSim = withSimAppArtifacts(
+      liveSim(apiIsCurrent ? localApiSim ?? earlySim : lastSim, remote?.sim ?? null),
+      localApiSim
+    );
     unlockReporterIfPublished(remote?.reporter ?? null);
     const chosenReporter = liveReporter(localReporter, remote?.reporter ?? lastReporter);
     cacheReporterStore(chosenReporter);
@@ -470,7 +474,7 @@ async function pushShared(knownRemote?: HubSyncPayload | null) {
     const remote = knownRemote === undefined ? await fetchHubSync().catch(() => null) : knownRemote;
     const apiSim = slimSimStore(await fetchLocalSimStore().catch(() => null));
     const deviceSim = liveSim(apiSim ?? readSimStore(), lastSim);
-    const sim = liveSim(deviceSim, remote?.sim ?? null);
+    const sim = withSimAppArtifacts(liveSim(deviceSim, remote?.sim ?? null), apiSim ?? lastSim);
     unlockSimIfPublished(remote?.sim ?? null);
     unlockReporterIfPublished(remote?.reporter ?? null);
     const deviceReporter = liveReporter(readReporterStore(), lastReporter);

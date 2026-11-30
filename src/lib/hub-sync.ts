@@ -5,11 +5,14 @@ import {
   slimReporterStore,
   type ReporterStore,
 } from "@/lib/reporter-import";
+import { readJsonResponse } from "@/lib/json-payload";
 import {
   asStore,
+  liveArtifactsKey,
   preferSim,
   simKey,
   slimSimStore,
+  storedArtifactsKey,
   type SimStore,
 } from "@/lib/sim-import";
 import { gnssImportKey, slimGnssImports, type GnssFlight } from "@/lib/gnss-log";
@@ -101,7 +104,7 @@ export async function fetchHubSync(): Promise<HubSyncPayload | null> {
         lastError = new Error("Shared hub list could not be loaded.");
         continue;
       }
-      return asPayload(await response.json());
+      return asPayload(await readJsonResponse(response));
     } catch (error) {
       lastError = error instanceof Error ? error : new Error("Shared hub list could not be loaded.");
     }
@@ -243,6 +246,7 @@ export function shouldPublish(
   if (localUpdatedAt && localUpdatedAt > (remote.updatedAt || "")) return true;
   const chosen = preferSim(localSim, remote.sim);
   if (chosen && simKey(chosen) !== simKey(remote.sim)) return true;
+  if (chosen && liveArtifactsKey(chosen) !== storedArtifactsKey(remote.sim)) return true;
   if (gnssImportKey(localGnss) && gnssImportKey(localGnss) !== gnssImportKey(remote.gnss)) return true;
   const localChosen = preferReporter(localReporter, null);
   const chosenReporter = preferReporter(localReporter, remote.reporter);
