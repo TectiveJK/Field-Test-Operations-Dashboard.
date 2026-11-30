@@ -176,7 +176,13 @@ git push github main
 
 GitHub no longer accepts an account password for `git push`. If the prompt asks for a password and then prints `Invalid username or token`, use a personal access token or SSH. Do not type the GitHub website password.
 
-**HTTPS token:** at https://github.com/settings/tokens create a classic token with the `repo` scope. When Git asks for a username, use `TectiveJK` (not the email). When it asks for a password, paste the token. Or store it once:
+**HTTPS token:** at https://github.com/settings/tokens create a **classic** token with the `repo` scope (Generate new token (classic)). Git still labels the prompt `Password` — paste the token there, not the GitHub website password. The token starts with `ghp_`. Username is `TectiveJK` (not the email). If a previous password is stored, clear it first:
+
+```bash
+printf "protocol=https\nhost=github.com\nusername=TectiveJK\n\n" | git credential reject
+```
+
+Then:
 
 ```bash
 git remote set-url github https://TectiveJK@github.com/TectiveJK/Field-Test-Operations-Dashboard..git
