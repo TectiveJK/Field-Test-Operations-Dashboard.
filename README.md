@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml/badge.svg)](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml)
 
-**Current version:** `0.2.31`
+**Current version:** `0.2.32`
 
 ## Open the app
 
 **[Open Field Test Operations Dashboard](https://tectivejk.github.io/Field-Test-Operations-Dashboard./)**
 
-That is the live GitHub Pages app (**0.2.31**). GitHub `main` and Origin are on the same commit after `git push github main`. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.31`. Today shows the last **scored** SIM run from the Gitea SIM Flight Testing app on this computer, next to the latest field report. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.31` Safari link under iPhone / iPad.
+That is the live GitHub Pages app (**0.2.32** after you publish). GitHub `main` and Origin are on the same commit after `git push github main`. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.32`. Today shows the last **scored** SIM run from the Gitea SIM Flight Testing app on this computer, next to the latest field report. **GNSS denied logs** holds the GNSS_Denied_Flight_Log.xlsx campaign (65 flights, 641 min) and adds minutes and hours when you import a field-test PDF or Word file. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.32` Safari link under iPhone / iPad.
 
 Daily command center for Tective field-test operations. Built for a Field Test Engineer / Operator working with **SkyCommand**, **SkyHive**, **PX4**, **QGroundControl** and **ReFly**.
 
@@ -31,7 +31,7 @@ It is a responsive web app for **iPhone**, **iPad** and **Linux**. After the fir
 
 ## Repositories
 
-The same codebase lives in two places. They are in sync at `0.2.31`. Publish later Origin commits with `git push github main`.
+The same codebase lives in two places. They are in sync at `0.2.32` after you publish. Publish later Origin commits with `git push github main`.
 
 | Copy | URL | Role |
 | --- | --- | --- |
@@ -67,6 +67,7 @@ The operations dashboard is the home screen for the day, with the other modules 
 | **Fleet** | Aircraft, hive, rotator and batteries from the Hardware locator list. **Update location** / **Add hardware** writes that company list. Airframes also show available / under test / grounded. **Export PDF** of this page. |
 | **Issues** | Bug tracker: id, severity, drone, build, steps, expected vs actual, assignee, retest. Fail items from the latest field report and FAIL / BLOCKED from the last SIM run. **Export PDF** of this page. |
 | **Deploy** | Pre-departure checklist with live locations; **Update location** on aircraft, packs and rotator. **Export PDF** of this page. |
+| **GNSS denied logs** | GNSS_Denied_Flight_Log.xlsx flight list, airframe totals, and a window of GNSS-denied flights / minutes / hours. **Import field test report** (PDF or Word) adds those minutes and hours. **Export PDF** of this page. |
 | **Reports** | Flight-report index, **Import field report** (Share paste, Print PDF, or JSON), evidence organizer (ULog / QGC / pcap names), knowledge notes. **Export PDF** writes **every page** into one file. |
 
 A failed simulator or field run can create an issue, keep the ULog against that drone and build, show on Today as an outstanding retest, and later be compared with the next Jenkins build.
@@ -97,7 +98,7 @@ Every module uses the same objects. That is the foundation for adding more later
 - **Update location** on Fleet and Deploy writes the company Hardware locator list. The locator app updates too, and a location change in the locator shows on Fleet. Fleet shows every locator item, not only airframes.
 - **Laptop and iPhone share one live copy** of hub ticks, issues, the latest field report, the last SIM run, and SIM `.deb` artifact names. Hardware locations already use the locator list. **Add flight** / **Add test** on Plan writes the Upcoming board, so that app sees it too. Leave SIM Flight Testing running on the laptop. A scored run or a **Last successful artifacts** save is copied onto this hub immediately, then the phone picks it up. After a reporter save, open this hub on the laptop, or import the Share text / Print PDF on Reports. No login.
 - **Reset to source apps** reloads Reporter equipment and the latest field report, Hardware locator locations, the SIM catalog, the Upcoming flights board, and the last shared SIM FAIL / BLOCKED items. It does not invent a test day.
-- **Export PDF** on Today, Plan, Tests, Fleet, Issues and Deploy writes that page. **Export PDF** on Reports writes all seven pages.
+- **Export PDF** on Today, Plan, Tests, Fleet, Issues, Deploy and GNSS denied logs writes that page. **Export PDF** on Reports writes all eight pages.
 - Header **weather** for the Delft site: condition, °C, wind m/s and gusts from Open-Meteo. Last reading is kept for offline.
 
 ## Clone from GitHub
@@ -205,9 +206,9 @@ The iPhone home-screen app cannot read the local SIM Flight Testing server or Dr
 
 Safari keeps a home-screen copy of the app. After GitHub Actions is green, open this URL **in Safari** (not Chrome, and not the home-screen icon first):
 
-https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.31
+https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.32
 
-Pull down to refresh until the header shows `v0.2.31`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
+Pull down to refresh until the header shows `v0.2.32`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
 
 1. Swipe FTOD out of the app switcher, then open it again.
 2. Last resort: delete the home-screen icon and Add to Home Screen from Safari again.
@@ -226,12 +227,13 @@ The first online load caches the app shell. After that you can still:
 ## Project structure
 
 ```
-src/app/              routes: Today, Plan, Tests, Fleet, Issues, Deploy, Reports
+src/app/              routes: Today, Plan, Tests, Fleet, Issues, Deploy, GNSS denied logs, Reports
 src/components/       boards, dialogs, shell
 src/lib/types.ts      shared records
 src/lib/from-apps.ts  Reporter equipment, SIM catalog, Upcoming board, locator
 src/lib/reporter-import.ts  latest Drone Flight Test Reporter campaign → runs, issues, reports
 src/lib/reporter-parse.ts   Share text / Print PDF / JSON import from that reporter app
+src/lib/gnss-log.ts   GNSS_Denied_Flight_Log.xlsx campaign, PDF / Word import, flight / minute / hour totals
 src/lib/hardware.ts   Hardware locator list: read and write the existing company sheet
 src/lib/hub-sync.ts   Shared laptop / iPhone snapshot (field report, last SIM run, hub ticks)
 src/components/hardware-dialog.tsx  Update location / Add hardware
@@ -256,7 +258,7 @@ npm run typecheck
 
 ## Status
 
-**0.2.31** is live. Saving **Last successful artifacts** in SIM Flight Testing copies that `.deb` list onto Today and Tests together within a second, then shares it with the iPhone. A later in-flight refresh cannot replace that save with an older list. Header `v0.2.31`. Publish later Origin commits with `git pull && git push github main`.
+**0.2.32** adds **GNSS denied logs** between Deploy and Reports. The page shows every counted flight from GNSS_Denied_Flight_Log.xlsx (65 flights, 641 min) and a totals window. Importing a field-test PDF or Word file adds GNSS-denied minutes and hours to that window. Header `v0.2.32`. Publish with `git pull && git push github main`.
 
 ## Links
 

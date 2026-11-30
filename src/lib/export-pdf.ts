@@ -15,6 +15,13 @@ import {
   todayRuns,
   upcomingPlan,
 } from "@/lib/selectors";
+import {
+  droneSummaries,
+  formatHours,
+  GNSS_SNAPSHOT,
+  gnssTotals,
+  type GnssFlight,
+} from "@/lib/gnss-log";
 import { summarizeReporter, type ReporterStore } from "@/lib/reporter-import";
 import { summarizeSim, type SimStore } from "@/lib/sim-import";
 import { isAirframe, type Drone, type HubState } from "@/lib/types";
@@ -22,7 +29,15 @@ import { APP_VERSION } from "@/lib/version";
 import { buildPdf, downloadPdf, type PdfSection } from "@/lib/pdf";
 import { readWeatherCache, weatherLine } from "@/lib/weather";
 
-export type ExportPage = "today" | "plan" | "tests" | "fleet" | "issues" | "deploy" | "reports";
+export type ExportPage =
+  | "today"
+  | "plan"
+  | "tests"
+  | "fleet"
+  | "issues"
+  | "deploy"
+  | "gnss"
+  | "reports";
 
 const FLEET_SECTIONS = ["Aircraft", "Hive", "Rotator", "Batteries"] as const;
 type FleetSection = (typeof FLEET_SECTIONS)[number];
@@ -34,6 +49,7 @@ const PAGE_TITLES: Record<ExportPage, string> = {
   fleet: "Fleet",
   issues: "Issues",
   deploy: "Deploy",
+  gnss: "GNSS denied logs",
   reports: "All pages",
 };
 
@@ -520,11 +536,65 @@ function reportsOnlySections(state: HubState): PdfSection[] {
   ];
 }
 
+function gnssSections(flights: GnssFlight[]): PdfSection[] {
+  const totals = gnssTotals(flights);
+  const drones = droneSummaries(flights);
+  return [
+    {
+      heading: "GNSS-denied totals",
+      records: [
+        {
+          title: "Recorded GNSS-denied time",
+          lines: [
+            `Flights: ${totals.flights}`,
+            `Minutes: ${totals.minutes}`,
+            `Hours: ${formatHours(totals.hours)}`,
+            GNSS_SNAPSHOT.caveat,
+          ],
+        },
+      ],
+    },
+    drones.length
+      ? {
+          heading: "By airframe",
+          records: drones.map((item) => ({
+            title: item.drone,
+            lines: [`${item.flights} flights`, `${item.minutes} min`, formatHours(item.hours)],
+          })),
+        }
+      : { heading: "By airframe", empty: "No GNSS-denied flights." },
+    flights.length
+      ? {
+          heading: "Flight log",
+          records: flights.map((item) => ({
+            title: `${item.date} ${item.time} · ${item.drone}`.trim(),
+            lines: [
+              `${item.flights} flight${item.flights === 1 ? "" : "s"}`,
+              item.minutes == null ? "Duration unknown" : `${item.minutes} min`,
+              item.notes || "No notes",
+              item.source || "No source report",
+            ],
+          })),
+        }
+      : { heading: "Flight log", empty: "No GNSS-denied flights in this hub." },
+    GNSS_SNAPSHOT.exclusions.length
+      ? {
+          heading: "Decisions / limitations",
+          records: GNSS_SNAPSHOT.exclusions.map((item) => ({
+            title: item.date,
+            lines: [item.decision],
+          })),
+        }
+      : { heading: "Decisions / limitations", empty: "No exclusions recorded." },
+  ];
+}
+
 function sectionsFor(
   page: ExportPage,
   state: HubState,
   lastSim: SimStore | null,
-  lastReporter: ReporterStore | null
+  lastReporter: ReporterStore | null,
+  gnssFlights: GnssFlight[]
 ): PdfSection[] {
   switch (page) {
     case "today":
@@ -539,6 +609,8 @@ function sectionsFor(
       return issuesSections(state);
     case "deploy":
       return deploySections(state);
+    case "gnss":
+      return gnssSections(gnssFlights);
     case "reports":
       return [
         ...todaySections(state, lastSim, lastReporter),
@@ -547,6 +619,7 @@ function sectionsFor(
         ...fleetSections(state),
         ...issuesSections(state),
         ...deploySections(state),
+        ...gnssSections(gnssFlights),
         ...reportsOnlySections(state),
       ];
   }
@@ -556,7 +629,8 @@ export function exportHubPdf(
   page: ExportPage,
   state: HubState,
   lastSim: SimStore | null,
-  lastReporter: ReporterStore | null = null
+  lastReporter: ReporterStore | null = null,
+  gnssFlights: GnssFlight[] = []
 ) {
   const title = PAGE_TITLES[page];
   const generated = formatClock(new Date());
@@ -565,7 +639,7 @@ export function exportHubPdf(
     subtitle: [state.site, state.operator, state.decision].filter(Boolean).join(" · "),
     generated,
     version: APP_VERSION,
-    sections: sectionsFor(page, state, lastSim, lastReporter),
+    sections: sectionsFor(page, state, lastSim, lastReporter, gnssFlights),
   });
   const stamp = todayIso();
   const slug = page === "reports" ? "All-pages" : title.replaceAll(" ", "-");

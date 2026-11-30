@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   Activity,
@@ -13,6 +13,7 @@ import {
   LayoutGrid,
   Menu,
   RotateCcw,
+  Satellite,
 } from "lucide-react";
 import { LogIssueDialog } from "@/components/log-issue-dialog";
 import { OfflineBanner } from "@/components/offline-banner";
@@ -42,11 +43,15 @@ const nav = [
   { href: "/fleet", label: "Fleet", icon: Cpu },
   { href: "/issues", label: "Issues", icon: AlertTriangle },
   { href: "/deploy", label: "Deploy", icon: ClipboardCheck },
+  { href: "/gnss-denied-logs", label: "GNSS denied logs", icon: Satellite },
   { href: "/reports", label: "Reports", icon: FileText },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const search = useSearchParams();
+  const query = search.toString();
+  const hrefOf = (path: string) => (query ? `${path}?${query}` : path);
   const { state, reset } = useHub();
   const now = useNow();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -72,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={hrefOf(item.href)}
                 className={cn(
                   "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white/80",
                   active && "bg-white text-slate-950 shadow-sm ring-1 ring-slate-200"
@@ -128,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     return (
                       <Link
                         key={item.href}
-                        href={item.href}
+                        href={hrefOf(item.href)}
                         onClick={() => setMenuOpen(false)}
                         className="flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-white"
                       >
@@ -186,7 +191,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={hrefOf(item.href)}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-600",
                   active && "text-blue-700"
