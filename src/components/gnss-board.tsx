@@ -5,20 +5,10 @@ import { ExportPdfButton } from "@/components/export-pdf-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/format";
-import {
   droneSummaries,
   formatHours,
   gnssFlightsFromFile,
   gnssTotals,
-  GNSS_SNAPSHOT,
   type GnssFlight,
 } from "@/lib/gnss-log";
 import { useHub } from "@/lib/store";
@@ -135,7 +125,6 @@ function ImportReportCard() {
 export function GnssBoard() {
   const { gnssFlights } = useHub();
   const drones = useMemo(() => droneSummaries(gnssFlights), [gnssFlights]);
-  const totals = gnssTotals(gnssFlights);
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
@@ -169,73 +158,6 @@ export function GnssBoard() {
           </Card>
         ))}
       </div>
-
-      <Card className="bg-white">
-        <CardHeader>
-          <CardTitle>Flight log</CardTitle>
-          <CardDescription>
-            {gnssFlights.length} rows · {totals.flights} counted flights · {GNSS_SNAPSHOT.source}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-0 sm:px-6">
-          {gnssFlights.length === 0 ? (
-            <p className="px-6 text-sm text-slate-600">No GNSS-denied flights in this hub yet.</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Drone</TableHead>
-                  <TableHead>Time</TableHead>
-                  <TableHead className="text-right">Flights</TableHead>
-                  <TableHead className="text-right">Minutes</TableHead>
-                  <TableHead className="text-right">Hours</TableHead>
-                  <TableHead>Notes</TableHead>
-                  <TableHead>Source</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {gnssFlights.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell>{item.date ? formatDate(item.date) : "—"}</TableCell>
-                    <TableCell>{item.drone}</TableCell>
-                    <TableCell className="font-mono text-xs">{item.time || "—"}</TableCell>
-                    <TableCell className="text-right font-mono">{item.flights}</TableCell>
-                    <TableCell className="text-right font-mono">
-                      {item.minutes == null ? "—" : item.minutes}
-                    </TableCell>
-                    <TableCell className="text-right font-mono">
-                      {item.minutes == null ? "—" : (item.minutes / 60).toFixed(2)}
-                    </TableCell>
-                    <TableCell className="max-w-[16rem] whitespace-normal text-xs text-slate-600">
-                      {item.imported ? "Imported. " : ""}
-                      {item.notes || "—"}
-                    </TableCell>
-                    <TableCell className="max-w-[14rem] whitespace-normal text-xs text-slate-500">
-                      {item.source || "—"}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card className="bg-white">
-        <CardHeader>
-          <CardTitle>Decisions / limitations</CardTitle>
-          <CardDescription>{GNSS_SNAPSHOT.caveat}</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-2 text-sm text-slate-700">
-          {GNSS_SNAPSHOT.exclusions.map((item) => (
-            <div key={item.date} className="rounded-lg border border-slate-200 px-3 py-2">
-              <p className="text-xs font-semibold tracking-wide text-slate-500">{item.date}</p>
-              <p>{item.decision}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
     </div>
   );
 }

@@ -18,7 +18,6 @@ import {
 import {
   droneSummaries,
   formatHours,
-  GNSS_SNAPSHOT,
   gnssTotals,
   type GnssFlight,
 } from "@/lib/gnss-log";
@@ -550,7 +549,6 @@ function gnssSections(flights: GnssFlight[]): PdfSection[] {
             `Flights: ${totals.flights}`,
             `Minutes: ${totals.minutes}`,
             `Hours: ${formatHours(totals.hours)}`,
-            GNSS_SNAPSHOT.caveat,
           ],
         },
       ],
@@ -564,29 +562,6 @@ function gnssSections(flights: GnssFlight[]): PdfSection[] {
           })),
         }
       : { heading: "By airframe", empty: "No GNSS-denied flights." },
-    flights.length
-      ? {
-          heading: "Flight log",
-          records: flights.map((item) => ({
-            title: `${item.date} ${item.time} · ${item.drone}`.trim(),
-            lines: [
-              `${item.flights} flight${item.flights === 1 ? "" : "s"}`,
-              item.minutes == null ? "Duration unknown" : `${item.minutes} min`,
-              item.notes || "No notes",
-              item.source || "No source report",
-            ],
-          })),
-        }
-      : { heading: "Flight log", empty: "No GNSS-denied flights in this hub." },
-    GNSS_SNAPSHOT.exclusions.length
-      ? {
-          heading: "Decisions / limitations",
-          records: GNSS_SNAPSHOT.exclusions.map((item) => ({
-            title: item.date,
-            lines: [item.decision],
-          })),
-        }
-      : { heading: "Decisions / limitations", empty: "No exclusions recorded." },
   ];
 }
 
