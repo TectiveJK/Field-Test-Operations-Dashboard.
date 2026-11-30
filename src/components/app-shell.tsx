@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -49,10 +49,28 @@ const nav = [
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<AppShellView query="">{children}</AppShellView>}>
+      <AppShellWithSearch>{children}</AppShellWithSearch>
+    </Suspense>
+  );
+}
+
+function AppShellWithSearch({ children }: { children: React.ReactNode }) {
   const search = useSearchParams();
   const query = search.toString();
-  const hrefOf = (path: string) => (query ? `${path}?${query}` : path);
+  return <AppShellView query={query ? `?${query}` : ""}>{children}</AppShellView>;
+}
+
+function AppShellView({
+  children,
+  query,
+}: {
+  children: React.ReactNode;
+  query: string;
+}) {
+  const pathname = usePathname();
+  const hrefOf = (path: string) => `${path}${query}`;
   const { state, reset } = useHub();
   const now = useNow();
   const [menuOpen, setMenuOpen] = useState(false);

@@ -63,6 +63,7 @@ export function Dashboard() {
         <ExportPdfButton page="today" />
       </div>
       <section className="overflow-hidden rounded-xl border border-slate-200">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static Pages export has no image loader */}
         <img
           src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/tective-banner.png`}
           alt="Tective — Automated drone deployment"
