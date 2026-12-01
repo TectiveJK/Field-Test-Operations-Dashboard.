@@ -22,6 +22,13 @@ import {
   gnssTotals,
   type GnssFlight,
 } from "@/lib/gnss-log";
+import {
+  ipOrDash,
+  NETWORKING_ANTENNAS,
+  NETWORKING_REFLIES,
+  NETWORKING_SKYHIVES,
+  NETWORKING_SOURCE,
+} from "@/lib/networking";
 import { summarizeReporter, type ReporterStore } from "@/lib/reporter-import";
 import { summarizeSim, type SimStore } from "@/lib/sim-import";
 import { isAirframe, type Drone, type HubState } from "@/lib/types";
@@ -37,6 +44,7 @@ export type ExportPage =
   | "issues"
   | "deploy"
   | "gnss"
+  | "networking"
   | "reports";
 
 const FLEET_SECTIONS = ["Aircraft", "Hive", "Rotator", "Batteries"] as const;
@@ -50,6 +58,7 @@ const PAGE_TITLES: Record<ExportPage, string> = {
   issues: "Issues",
   deploy: "Deploy",
   gnss: "GNSS denied logs",
+  networking: "Networking",
   reports: "All pages",
 };
 
@@ -571,6 +580,57 @@ function gnssSections(flights: GnssFlight[]): PdfSection[] {
   ];
 }
 
+function networkingSections(): PdfSection[] {
+  return [
+    {
+      heading: "Networking",
+      intro: `Addresses from ${NETWORKING_SOURCE}.`,
+    },
+    NETWORKING_REFLIES.length
+      ? {
+          heading: "ReFlies",
+          records: NETWORKING_REFLIES.map((item) => ({
+            title: `${item.name} · ${item.family}`,
+            lines: [
+              `Jetson: ${ipOrDash(item.jetson)}`,
+              `Gimbal: ${ipOrDash(item.gimbal)}`,
+              `${item.radio}: ${ipOrDash(item.silvus)}`,
+            ],
+          })),
+        }
+      : { heading: "ReFlies", empty: "No ReFly addresses in the workbook." },
+    NETWORKING_SKYHIVES.length
+      ? {
+          heading: "SkyHives",
+          records: NETWORKING_SKYHIVES.map((item) => ({
+            title: `${item.name} · ${item.family}`,
+            lines: [
+              `Boardcom: ${ipOrDash(item.boardcom)}`,
+              `Spoiler: ${ipOrDash(item.spoiler)}`,
+              `Silvus: ${ipOrDash(item.silvus)}`,
+              `Genset: ${ipOrDash(item.genset)}`,
+              `DoodleLabs: ${ipOrDash(item.doodleLabs)}`,
+            ],
+          })),
+        }
+      : { heading: "SkyHives", empty: "No SkyHive addresses in the workbook." },
+    NETWORKING_ANTENNAS.length
+      ? {
+          heading: "Tracking antennas",
+          records: NETWORKING_ANTENNAS.map((item) => ({
+            title: `${item.name} · ${item.family}`,
+            lines: [
+              item.skyhive ? `SkyHive: ${item.skyhive}` : "No linked SkyHive",
+              `Retrack: ${ipOrDash(item.retrack)}`,
+              `Silvus: ${ipOrDash(item.silvus)}`,
+              `Spoiler Silvus: ${ipOrDash(item.spoilerSilvus)}`,
+            ],
+          })),
+        }
+      : { heading: "Tracking antennas", empty: "No tracking antennas in the workbook." },
+  ];
+}
+
 function sectionsFor(
   page: ExportPage,
   state: HubState,
@@ -593,6 +653,8 @@ function sectionsFor(
       return deploySections(state);
     case "gnss":
       return gnssSections(gnssFlights);
+    case "networking":
+      return networkingSections();
     case "reports":
       return [
         ...todaySections(state, lastSim, lastReporter),
@@ -602,6 +664,7 @@ function sectionsFor(
         ...issuesSections(state),
         ...deploySections(state),
         ...gnssSections(gnssFlights),
+        ...networkingSections(),
         ...reportsOnlySections(state),
       ];
   }

@@ -13,6 +13,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  Network,
   RotateCcw,
   Satellite,
 } from "lucide-react";
@@ -48,6 +49,7 @@ const nav = [
   { href: "/issues", label: "Issues", icon: AlertTriangle },
   { href: "/deploy", label: "Deploy", icon: ClipboardCheck },
   { href: "/gnss-denied-logs", label: "GNSS denied logs", icon: Satellite },
+  { href: "/networking", label: "Networking", icon: Network },
   { href: "/reports", label: "Reports", icon: FileText },
 ];
 
