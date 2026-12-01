@@ -51,7 +51,7 @@ export function NetworkingBoard() {
       <div
         role="tablist"
         aria-label="Networking family"
-        className="flex w-full overflow-x-auto border-b border-slate-200 bg-[#f3f3f3]"
+        className="flex w-full overflow-x-auto overflow-y-hidden border-b border-slate-200 bg-[#f3f3f3]"
       >
         {NETWORKING_FAMILIES.map((item) => {
           const selected = family === item;
