@@ -25,9 +25,12 @@ import {
 import {
   ipOrDash,
   NETWORKING_ANTENNAS,
+  NETWORKING_FAMILIES,
   NETWORKING_REFLIES,
   NETWORKING_SKYHIVES,
   NETWORKING_SOURCE,
+  networkingInFamily,
+  type NetworkingFamily,
 } from "@/lib/networking";
 import { summarizeReporter, type ReporterStore } from "@/lib/reporter-import";
 import { summarizeSim, type SimStore } from "@/lib/sim-import";
@@ -580,17 +583,20 @@ function gnssSections(flights: GnssFlight[]): PdfSection[] {
   ];
 }
 
-function networkingSections(): PdfSection[] {
+function networkingFamilySections(family: NetworkingFamily): PdfSection[] {
+  const reflies = networkingInFamily(NETWORKING_REFLIES, family);
+  const skyhives = networkingInFamily(NETWORKING_SKYHIVES, family);
+  const antennas = networkingInFamily(NETWORKING_ANTENNAS, family);
   return [
     {
-      heading: "Networking",
-      intro: `Addresses from ${NETWORKING_SOURCE}.`,
+      heading: `Networking · ${family}`,
+      intro: `Addresses from ${NETWORKING_SOURCE} sheet ${family}.`,
     },
-    NETWORKING_REFLIES.length
+    reflies.length
       ? {
-          heading: "ReFlies",
-          records: NETWORKING_REFLIES.map((item) => ({
-            title: `${item.name} · ${item.family}`,
+          heading: `${family} ReFlies`,
+          records: reflies.map((item) => ({
+            title: item.name,
             lines: [
               `Jetson: ${ipOrDash(item.jetson)}`,
               `Gimbal: ${ipOrDash(item.gimbal)}`,
@@ -598,12 +604,12 @@ function networkingSections(): PdfSection[] {
             ],
           })),
         }
-      : { heading: "ReFlies", empty: "No ReFly addresses in the workbook." },
-    NETWORKING_SKYHIVES.length
+      : { heading: `${family} ReFlies`, empty: `No ${family} ReFly addresses in the workbook.` },
+    skyhives.length
       ? {
-          heading: "SkyHives",
-          records: NETWORKING_SKYHIVES.map((item) => ({
-            title: `${item.name} · ${item.family}`,
+          heading: `${family} SkyHives`,
+          records: skyhives.map((item) => ({
+            title: item.name,
             lines: [
               `Boardcom: ${ipOrDash(item.boardcom)}`,
               `Spoiler: ${ipOrDash(item.spoiler)}`,
@@ -613,12 +619,12 @@ function networkingSections(): PdfSection[] {
             ],
           })),
         }
-      : { heading: "SkyHives", empty: "No SkyHive addresses in the workbook." },
-    NETWORKING_ANTENNAS.length
+      : { heading: `${family} SkyHives`, empty: `No ${family} SkyHive addresses in the workbook.` },
+    antennas.length
       ? {
-          heading: "Tracking antennas",
-          records: NETWORKING_ANTENNAS.map((item) => ({
-            title: `${item.name} · ${item.family}`,
+          heading: `${family} tracking antennas`,
+          records: antennas.map((item) => ({
+            title: item.name,
             lines: [
               item.skyhive ? `SkyHive: ${item.skyhive}` : "No linked SkyHive",
               `Retrack: ${ipOrDash(item.retrack)}`,
@@ -627,8 +633,16 @@ function networkingSections(): PdfSection[] {
             ],
           })),
         }
-      : { heading: "Tracking antennas", empty: "No tracking antennas in the workbook." },
+      : {
+          heading: `${family} tracking antennas`,
+          empty: `No ${family} tracking antennas in the workbook.`,
+        },
   ];
+}
+
+function networkingSections(family?: NetworkingFamily): PdfSection[] {
+  if (family) return networkingFamilySections(family);
+  return NETWORKING_FAMILIES.flatMap((item) => networkingFamilySections(item));
 }
 
 function sectionsFor(
@@ -636,7 +650,8 @@ function sectionsFor(
   state: HubState,
   lastSim: SimStore | null,
   lastReporter: ReporterStore | null,
-  gnssFlights: GnssFlight[]
+  gnssFlights: GnssFlight[],
+  networkingFamily?: NetworkingFamily
 ): PdfSection[] {
   switch (page) {
     case "today":
@@ -654,7 +669,7 @@ function sectionsFor(
     case "gnss":
       return gnssSections(gnssFlights);
     case "networking":
-      return networkingSections();
+      return networkingSections(networkingFamily);
     case "reports":
       return [
         ...todaySections(state, lastSim, lastReporter),
@@ -675,18 +690,30 @@ export function exportHubPdf(
   state: HubState,
   lastSim: SimStore | null,
   lastReporter: ReporterStore | null = null,
-  gnssFlights: GnssFlight[] = []
+  gnssFlights: GnssFlight[] = [],
+  networkingFamily?: NetworkingFamily
 ) {
   const title = PAGE_TITLES[page];
   const generated = formatClock(new Date());
+  const pageTitle =
+    page === "reports"
+      ? "Field Test Operations — all pages"
+      : page === "networking" && networkingFamily
+        ? `Field Test Operations — ${title} · ${networkingFamily}`
+        : `Field Test Operations — ${title}`;
   const bytes = buildPdf({
-    title: page === "reports" ? "Field Test Operations — all pages" : `Field Test Operations — ${title}`,
+    title: pageTitle,
     subtitle: [state.site, state.operator, state.decision].filter(Boolean).join(" · "),
     generated,
     version: APP_VERSION,
-    sections: sectionsFor(page, state, lastSim, lastReporter, gnssFlights),
+    sections: sectionsFor(page, state, lastSim, lastReporter, gnssFlights, networkingFamily),
   });
   const stamp = todayIso();
-  const slug = page === "reports" ? "All-pages" : title.replaceAll(" ", "-");
+  const slug =
+    page === "reports"
+      ? "All-pages"
+      : page === "networking" && networkingFamily
+        ? `Networking-${networkingFamily}`
+        : title.replaceAll(" ", "-");
   downloadPdf(`FTOD-${slug}-${stamp}.pdf`, bytes);
 }

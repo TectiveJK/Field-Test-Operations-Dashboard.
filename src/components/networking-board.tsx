@@ -17,18 +17,22 @@ import {
   filterReflies,
   filterSkyhives,
   ipOrDash,
-  NETWORKING_ANTENNAS,
-  NETWORKING_REFLIES,
-  NETWORKING_SKYHIVES,
+  NETWORKING_FAMILIES,
+  networkingFamilyCounts,
   NETWORKING_SOURCE,
+  type NetworkingFamily,
 } from "@/lib/networking";
+import { cn } from "@/lib/utils";
 
 export function NetworkingBoard() {
+  const [family, setFamily] = useState<NetworkingFamily>("IBB");
   const [query, setQuery] = useState("");
-  const reflies = useMemo(() => filterReflies(query), [query]);
-  const skyhives = useMemo(() => filterSkyhives(query), [query]);
-  const antennas = useMemo(() => filterAntennas(query), [query]);
+  const counts = networkingFamilyCounts(family);
+  const reflies = useMemo(() => filterReflies(query, family), [query, family]);
+  const skyhives = useMemo(() => filterSkyhives(query, family), [query, family]);
+  const antennas = useMemo(() => filterAntennas(query, family), [query, family]);
   const none = reflies.length + skyhives.length + antennas.length === 0;
+  const radioLabel = family === "Agri" ? "DoodleLabs IP" : "Silvus IP";
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
@@ -36,24 +40,67 @@ export function NetworkingBoard() {
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold tracking-tight">Networking</h2>
           <p className="mt-1 max-w-3xl text-sm text-slate-600">
-            ReFly, SkyHive and tracking-antenna addresses from {NETWORKING_SOURCE} (IBB, Skyfence,
-            Agri). Blank cells in that workbook are shown as unknown, not zero.
+            Pick IBB, Skyfence or Agri the same way as the sheets in {NETWORKING_SOURCE}. Each tab
+            shows only that family&apos;s ReFlies, SkyHives and tracking antennas. Blank cells in
+            that workbook are shown as unknown, not zero.
           </p>
         </div>
-        <ExportPdfButton page="networking" />
+        <ExportPdfButton page="networking" networkingFamily={family} />
       </div>
+
+      <div
+        role="tablist"
+        aria-label="Networking family"
+        className="flex w-full overflow-x-auto border-b border-slate-200 bg-[#f3f3f3]"
+      >
+        {NETWORKING_FAMILIES.map((item) => {
+          const selected = family === item;
+          const itemCounts = networkingFamilyCounts(item);
+          return (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => {
+                setFamily(item);
+                setQuery("");
+              }}
+              className={cn(
+                "-mb-px flex shrink-0 items-center gap-2 border border-b-0 px-4 py-2 text-sm whitespace-nowrap",
+                selected
+                  ? "border-slate-200 bg-white font-semibold text-[#2b7cd3]"
+                  : "border-transparent bg-transparent font-normal text-slate-700 hover:bg-white/70 hover:text-slate-900"
+              )}
+            >
+              {item}
+              <span className={cn("text-[11px] font-normal", selected ? "text-blue-500" : "text-slate-500")}>
+                {itemCounts.reflies}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="text-sm text-slate-600">
+        {family}: {counts.reflies} ReFl{counts.reflies === 1 ? "y" : "ies"}
+        {counts.skyhives ? ` · ${counts.skyhives} SkyHive${counts.skyhives === 1 ? "" : "s"}` : ""}
+        {counts.antennas
+          ? ` · ${counts.antennas} tracking antenna${counts.antennas === 1 ? "" : "s"}`
+          : ""}
+      </p>
 
       <Input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search name, family or IP…"
+        placeholder={`Search ${family} name or IP…`}
         className="bg-white"
       />
 
       {none ? (
         <Card className="bg-white">
           <CardContent className="py-10 text-center text-sm text-slate-600">
-            No networking records match that search.
+            No {family} networking records match that search.
           </CardContent>
         </Card>
       ) : null}
@@ -61,10 +108,9 @@ export function NetworkingBoard() {
       {reflies.length ? (
         <Card className="bg-white">
           <CardHeader>
-            <CardTitle>ReFlies</CardTitle>
+            <CardTitle>{family} ReFlies</CardTitle>
             <CardDescription>
-              {reflies.length} of {NETWORKING_REFLIES.length} · Jetson, gimbal and Silvus (Agri uses
-              DoodleLabs in the Silvus column)
+              {reflies.length} of {counts.reflies} · Jetson, gimbal and {radioLabel.replace(" IP", "")}
             </CardDescription>
           </CardHeader>
           <CardContent className="px-0 sm:px-6">
@@ -72,17 +118,15 @@ export function NetworkingBoard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Family</TableHead>
                   <TableHead>Jetson IP</TableHead>
                   <TableHead>Gimbal IP</TableHead>
-                  <TableHead>Silvus IP</TableHead>
+                  <TableHead>{radioLabel}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {reflies.map((item) => (
                   <TableRow key={`${item.family}-${item.name}`}>
                     <TableCell className="font-medium">{item.name}</TableCell>
-                    <TableCell>{item.family}</TableCell>
                     <TableCell className="font-mono text-xs">{ipOrDash(item.jetson)}</TableCell>
                     <TableCell className="font-mono text-xs">{ipOrDash(item.gimbal)}</TableCell>
                     <TableCell className="font-mono text-xs">
@@ -102,9 +146,9 @@ export function NetworkingBoard() {
       {skyhives.length ? (
         <Card className="bg-white">
           <CardHeader>
-            <CardTitle>SkyHives</CardTitle>
+            <CardTitle>{family} SkyHives</CardTitle>
             <CardDescription>
-              {skyhives.length} of {NETWORKING_SKYHIVES.length} · Boardcom, spoiler, Silvus, genset
+              {skyhives.length} of {counts.skyhives} · Boardcom, spoiler, Silvus, genset
             </CardDescription>
           </CardHeader>
           <CardContent className="px-0 sm:px-6">
@@ -112,7 +156,6 @@ export function NetworkingBoard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Family</TableHead>
                   <TableHead>Boardcom IP</TableHead>
                   <TableHead>Spoiler IP</TableHead>
                   <TableHead>Silvus IP</TableHead>
@@ -124,7 +167,6 @@ export function NetworkingBoard() {
                 {skyhives.map((item) => (
                   <TableRow key={`${item.family}-${item.name}`}>
                     <TableCell className="font-medium">{item.name}</TableCell>
-                    <TableCell>{item.family}</TableCell>
                     <TableCell className="font-mono text-xs">{ipOrDash(item.boardcom)}</TableCell>
                     <TableCell className="font-mono text-xs">{ipOrDash(item.spoiler)}</TableCell>
                     <TableCell className="font-mono text-xs">{ipOrDash(item.silvus)}</TableCell>
@@ -141,10 +183,9 @@ export function NetworkingBoard() {
       {antennas.length ? (
         <Card className="bg-white">
           <CardHeader>
-            <CardTitle>Tracking antennas</CardTitle>
+            <CardTitle>{family} tracking antennas</CardTitle>
             <CardDescription>
-              {antennas.length} of {NETWORKING_ANTENNAS.length} · Retrack and Silvus from the
-              workbook
+              {antennas.length} of {counts.antennas} · Retrack and Silvus from the workbook
             </CardDescription>
           </CardHeader>
           <CardContent className="px-0 sm:px-6">
@@ -152,7 +193,6 @@ export function NetworkingBoard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Family</TableHead>
                   <TableHead>SkyHive</TableHead>
                   <TableHead>Retrack IP</TableHead>
                   <TableHead>Silvus IP</TableHead>
@@ -163,7 +203,6 @@ export function NetworkingBoard() {
                 {antennas.map((item) => (
                   <TableRow key={`${item.family}-${item.name}-${item.skyhive}-${item.retrack}`}>
                     <TableCell className="font-medium">{item.name}</TableCell>
-                    <TableCell>{item.family}</TableCell>
                     <TableCell>{item.skyhive || "—"}</TableCell>
                     <TableCell className="font-mono text-xs">{ipOrDash(item.retrack)}</TableCell>
                     <TableCell className="font-mono text-xs">{ipOrDash(item.silvus)}</TableCell>
