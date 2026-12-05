@@ -7,13 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Progress, ProgressLabel } from "@/components/ui/progress";
 import {
   droneSummaries,
+  fieldReportFromFile,
   formatHours,
   GNSS_HOUR_TARGET,
-  gnssFlightsFromFile,
   gnssHourProgress,
   gnssTotals,
   type GnssFlight,
 } from "@/lib/gnss-log";
+import { formatDate } from "@/lib/format";
+import { isEmptyReporterDraft, summarizeReporter } from "@/lib/reporter-import";
 import { useHub } from "@/lib/store";
 
 function TotalsWindow({ flights }: { flights: GnssFlight[] }) {
@@ -84,7 +86,7 @@ function TotalsWindow({ flights }: { flights: GnssFlight[] }) {
 }
 
 function ImportReportCard() {
-  const { importGnssFlights } = useHub();
+  const { importGnssFlights, importReporter } = useHub();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
@@ -95,22 +97,35 @@ function ImportReportCard() {
     setError("");
     setOk("");
     try {
-      const rows = await gnssFlightsFromFile(file);
-      if (!rows.length) {
+      const parsed = await fieldReportFromFile(file);
+      const reporter =
+        parsed.reporter && !isEmptyReporterDraft(parsed.reporter) ? parsed.reporter : null;
+      if (!parsed.gnss.length && !reporter) {
         setError(
           `No GNSS-denied flights with a duration were found in ${file.name}. Use a field test report PDF or Word file that states GNSS-denied / GPS-denied flights and their minutes.`
         );
         return;
       }
-      const added = importGnssFlights(rows);
+      const added = parsed.gnss.length ? importGnssFlights(parsed.gnss) : [];
       const totals = gnssTotals(added);
-      if (!added.length) {
-        setOk(`${file.name} is already in this log. Totals were not changed.`);
-        return;
+      const bits: string[] = [];
+      if (added.length) {
+        bits.push(
+          `Added ${totals.flights} GNSS-denied flight${totals.flights === 1 ? "" : "s"} from ${file.name}: ${totals.minutes.toLocaleString("en-GB", { maximumFractionDigits: 1 })} min (${totals.hours.toFixed(2)} h).`
+        );
+      } else if (parsed.gnss.length) {
+        bits.push(`${file.name} is already in the GNSS log.`);
       }
-      setOk(
-        `Added ${totals.flights} GNSS-denied flight${totals.flights === 1 ? "" : "s"} from ${file.name}: ${totals.minutes.toLocaleString("en-GB", { maximumFractionDigits: 1 })} min (${totals.hours.toFixed(2)} h).`
-      );
+      if (reporter) {
+        importReporter(reporter);
+        const summary = summarizeReporter(reporter);
+        bits.push(
+          summary
+            ? `Last field report on Today is now ${summary.location || "the field campaign"}${summary.date ? ` · ${formatDate(summary.date)}` : ""} · ${summary.passed} pass / ${summary.observations} observations / ${summary.failed} fail of ${summary.scored} scored.`
+            : "Last field report on Today was updated from this file."
+        );
+      }
+      setOk(bits.join(" "));
     } catch {
       setError(`Could not read ${file.name}. Upload a PDF or a .docx field test report.`);
     } finally {
@@ -124,7 +139,8 @@ function ImportReportCard() {
         <CardTitle>Import field test report</CardTitle>
         <CardDescription>
           Upload a field-test PDF or Word file. GNSS-denied flights and their durations are
-          added to the totals window above. Reports already in the Excel log are not counted twice.
+          added to the totals window above. The same file also becomes Last field report on
+          Today, Tests, Issues and Reports. Rows already in the Excel log are not counted twice.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">

@@ -1,8 +1,10 @@
+import { extractDocxText } from "@/lib/docx";
 import { todayIso } from "@/lib/format";
 import {
   asReporterStore,
   isEmptyReporterDraft,
   type ReporterFlight,
+  type ReporterResult,
   type ReporterStore,
 } from "@/lib/reporter-import";
 
@@ -210,10 +212,175 @@ function parsePreview(text: string): ReporterStore | null {
   return isEmptyReporterDraft(store) ? null : store;
 }
 
+function headerLine(text: string, label: string) {
+  const escaped = label.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.match(new RegExp(`(?:^|\\n)\\s*${escaped}\\s*:\\s*([^\\n]+)`, "i"))?.[1]?.trim() ?? "";
+}
+
+function narrativeDate(text: string) {
+  const iso = text.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (iso) return iso[1];
+  const loose = text.match(
+    /\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(20\d{2})\b/i
+  );
+  if (loose) {
+    const months: Record<string, string> = {
+      jan: "01",
+      january: "01",
+      feb: "02",
+      february: "02",
+      mar: "03",
+      march: "03",
+      apr: "04",
+      april: "04",
+      may: "05",
+      jun: "06",
+      june: "06",
+      jul: "07",
+      july: "07",
+      aug: "08",
+      august: "08",
+      sep: "09",
+      sept: "09",
+      september: "09",
+      oct: "10",
+      october: "10",
+      nov: "11",
+      november: "11",
+      dec: "12",
+      december: "12",
+    };
+    const month = months[loose[2].toLowerCase()];
+    if (month) return `${loose[3]}-${month}-${loose[1].padStart(2, "0")}`;
+  }
+  const dmy = text.match(/\bDate\s*:?\s*(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})\b/i);
+  if (!dmy) return todayIso();
+  let year = Number(dmy[3]);
+  if (year < 100) year += 2000;
+  const day = Number(dmy[1]);
+  const month = Number(dmy[2]);
+  if (year < 2020 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) return todayIso();
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function narrativeWeather(text: string) {
+  const block = text.match(
+    /Weather and wind conditions[^\n]*\n([\s\S]*?)(?=\n\s*Test Planning|\n\s*\d+\.\s)/i
+  );
+  if (block?.[1]) return block[1].replace(/\s+/g, " ").trim();
+  return ["temperature", "wind", "Clouds"]
+    .map((label) => {
+      const value = text.match(new RegExp(`${label}\\s*:\\s*([^\\n]+)`, "i"))?.[1]?.trim();
+      return value ? `${label} : ${value}` : "";
+    })
+    .filter(Boolean)
+    .join(" ");
+}
+
+function narrativeEquipment(text: string) {
+  const items: string[] = [];
+  const add = (name: string) => {
+    if (!items.some((item) => item.toLowerCase() === name.toLowerCase())) items.push(name);
+  };
+  for (const match of text.matchAll(/\bReFly[\s-]*(\d{3})\b/gi)) add(`ReFly-${match[1]}`);
+  for (const match of text.matchAll(/\bHive[\s-]*(\d{3})\b/gi)) add(`Hive-${match[1]}`);
+  for (const match of text.matchAll(/\bGCS[\s-]*(\d{3})\b/gi)) add(`GCS-${match[1]}`);
+  if (/\b4 Batteries\b/i.test(text)) add("4 Batteries");
+  if (/\bAPRILTAG\b/i.test(text)) add("AprilTag");
+  return items;
+}
+
+function narrativeConclusion(text: string) {
+  const match = text.match(
+    /\n\s*Conclusion\s*\n([\s\S]*?)(?=\n\s*-\s+when enabling|\n\s*issues with running|$)/i
+  );
+  return cleanBlock(match?.[1] || "");
+}
+
+function narrativeResult(block: string): ReporterResult {
+  if (/\b(?:fail|failed|crash)\b/i.test(block) && !/successfully/i.test(block)) return "Fail";
+  if (/\baborted\b/i.test(block) && !/successfully/i.test(block)) return "Aborted";
+  if (/pass with observations|however|off-centre|did not land precisely/i.test(block)) {
+    return "Pass with observations";
+  }
+  return "Pass";
+}
+
+function narrativeMission(block: string) {
+  return cleanBlock(
+    block
+      .replace(/^\s*(?:\d{1,2}:\d{2}\s*[\u2013\u2014-]\s*)?Flight\s+\d+[^\n]*/i, "")
+      .replace(
+        /^\s*(?:Drone|Flight Mode|Mission Altitude|Flight Duration|Mission Complexity)\s*:[^\n]*/gim,
+        ""
+      )
+  );
+}
+
+function parseNarrativeFieldReport(text: string): ReporterStore | null {
+  if (!/(?:field\s+test\s+report|test report)/i.test(text)) return null;
+  const starts = [
+    ...text.matchAll(/(?:^|\n)\s*(?:(\d{1,2}:\d{2})\s*[\u2013\u2014-]\s*)?Flight\s+(\d+)\b/gi),
+  ];
+  if (!starts.length) return null;
+  const header = text.slice(0, starts[0].index ?? 0);
+  const date = narrativeDate(header) || narrativeDate(text);
+  const location =
+    headerLine(header, "Location") ||
+    text.match(/\b(?:UV\s+)?Field\s+\d+\b/i)?.[0] ||
+    "";
+  const operator = headerLine(header, "Responsible") || headerLine(header, "Operator");
+  const observer = headerLine(header, "System developer") || headerLine(header, "Robotics");
+  const objectiveType = headerLine(header, "Type test") || headerLine(header, "Test Objective Type");
+  const objective =
+    headerLine(header, "Purpose") || headerLine(header, "Test Objective") || headerLine(header, "Test Planning");
+  const weather = narrativeWeather(text);
+  const equipment = narrativeEquipment(text);
+  const conclusion = narrativeConclusion(text);
+  const flights: ReporterFlight[] = starts.map((match, index) => {
+    const start = match.index ?? 0;
+    const end = starts[index + 1]?.index ?? text.length;
+    const block = text.slice(start, end);
+    const clock = match[1] ? match[1].padStart(5, "0") : "";
+    const drone = headerLine(block, "Drone");
+    const mode = headerLine(block, "Flight Mode");
+    const duration = headerLine(block, "Flight Duration") || headerLine(block, "Duration");
+    const altitude = headerLine(block, "Mission Altitude");
+    const flightEquipment = drone && !equipment.includes(drone) ? [drone, ...equipment] : equipment;
+    return {
+      number: Number(match[2]) || index + 1,
+      vehiclePlate: "",
+      objectiveType,
+      objectiveType2: "",
+      objective,
+      location,
+      operator,
+      observer,
+      category: "",
+      weather,
+      equipment: flightEquipment,
+      dateTime: clock ? `${date}T${clock}` : `${date}T12:${String(index).padStart(2, "0")}`,
+      duration,
+      modes: mode ? [mode] : [],
+      mission: [altitude ? `Mission altitude ${altitude}.` : "", narrativeMission(block)]
+        .filter(Boolean)
+        .join(" "),
+      anomalies: "",
+      action: "",
+      result: narrativeResult(block),
+      logName: "",
+      captureName: "",
+      attachments: [],
+    };
+  });
+  const store = { conclusion, flights };
+  return isEmptyReporterDraft(store) ? null : store;
+}
+
 export function parseReporterExport(text: string): ReporterStore | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
-  return parseJsonStore(trimmed) ?? parsePreview(trimmed);
+  return parseJsonStore(trimmed) ?? parsePreview(trimmed) ?? parseNarrativeFieldReport(trimmed);
 }
 
 function pdfUnescape(raw: string) {
@@ -331,6 +498,13 @@ export async function reporterStoreFromFile(file: File): Promise<ReporterStore |
   const buffer = new Uint8Array(await file.arrayBuffer());
   const asText = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
   const name = file.name.toLowerCase();
+  if (name.endsWith(".docx") || asText.startsWith("PK")) {
+    try {
+      return parseReporterExport(await extractDocxText(buffer));
+    } catch {
+      if (!name.endsWith(".pdf") && !asText.startsWith("%PDF")) return parseReporterExport(asText);
+    }
+  }
   if (name.endsWith(".pdf") || asText.startsWith("%PDF")) {
     return parseReporterExport(await extractPdfText(buffer));
   }

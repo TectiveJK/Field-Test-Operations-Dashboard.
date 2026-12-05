@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml/badge.svg)](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml)
 
-**Current version:** `0.2.49`
+**Current version:** `0.2.50`
 
 ## Open the app
 
 **[Open Field Test Operations Dashboard](https://tectivejk.github.io/Field-Test-Operations-Dashboard./)**
 
-That is the live GitHub Pages app (**0.2.49** after you publish). GitHub `main` and Origin are on the same commit after `git push github main`. Sign in with your **@tective.nl** Google Workspace account. Personal Gmail is refused. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.49`. Today shows the last **scored** SIM run from the Gitea SIM Flight Testing app on this computer, next to the latest field report. Last successful `.deb` names are the four Jenkins packages currently saved in that SIM app (`mission-planner_1.0.0+92a96e6-b100_amd64.deb`, `skycommand-db_1.0.0+0b42dc1-b4_amd64.deb`, `tective-simulator_0.1.0+92a96e6.b100_amd64.deb`, `web-ground-control_0.0.1-0b42dc1.deb`). **GNSS denied logs** sits after Deploy with the GNSS_Denied_Flight_Log.xlsx campaign (65 flights, 641 min). Import a field-test PDF or Word file to add GNSS-denied minutes and hours to that window, including Word reports that list `HH:MM – Flight NN` and `Flight Duration` (the 4 Dec 2026 GNSS-denied precision landing report: 12 flights, 43.5 min on ReFly-007). **Networking** sits between GNSS denied logs and Reports with IBB, Skyfence and Agri tabs (the workbook sheets): each tab shows only that family’s ReFlies (name, Jetson IP, gimbal IP, Silvus IP), SkyHives and tracking antennas. Agri `refly-001` uses DoodleLabs in the Silvus column. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.49` Safari link under iPhone / iPad.
+That is the live GitHub Pages app (**0.2.50** after you publish). GitHub `main` and Origin are on the same commit after `git push github main`. Sign in with your **@tective.nl** Google Workspace account. Personal Gmail is refused. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.50`. Today shows the last **scored** SIM run from the Gitea SIM Flight Testing app on this computer, next to the latest field report. Last successful `.deb` names are the four Jenkins packages currently saved in that SIM app (`mission-planner_1.0.0+92a96e6-b100_amd64.deb`, `skycommand-db_1.0.0+0b42dc1-b4_amd64.deb`, `tective-simulator_0.1.0+92a96e6.b100_amd64.deb`, `web-ground-control_0.0.1-0b42dc1.deb`). **GNSS denied logs** sits after Deploy with the GNSS_Denied_Flight_Log.xlsx campaign (65 flights, 641 min). Import a field-test PDF or Word file to add GNSS-denied minutes and hours to that window and to replace Last field report on Today (the 4 Dec 2026 GNSS-denied precision landing report: 12 flights, 43.5 min on ReFly-007 at UV Field 8). **Networking** sits between GNSS denied logs and Reports with IBB, Skyfence and Agri tabs (the workbook sheets): each tab shows only that family’s ReFlies (name, Jetson IP, gimbal IP, Silvus IP), SkyHives and tracking antennas. Agri `refly-001` uses DoodleLabs in the Silvus column. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.50` Safari link under iPhone / iPad.
 
 Daily command center for Tective field-test operations. Built for a Field Test Engineer / Operator working with **SkyCommand**, **SkyHive**, **PX4**, **QGroundControl** and **ReFly**.
 
@@ -31,7 +31,7 @@ It is a responsive web app for **iPhone**, **iPad** and **Linux**. After the fir
 
 ## Repositories
 
-The same codebase lives in two places. They are in sync at `0.2.49` after you publish. Publish later Origin commits with `git push github main`.
+The same codebase lives in two places. They are in sync at `0.2.50` after you publish. Publish later Origin commits with `git push github main`.
 
 | Copy | URL | Role |
 | --- | --- | --- |
@@ -67,9 +67,9 @@ The operations dashboard is the home screen for the day, with the other modules 
 | **Fleet** | Aircraft, hive, rotator and batteries from the Hardware locator list. **Update location** / **Add hardware** writes that company list. Airframes also show available / under test / grounded. **Export PDF** of this page. |
 | **Issues** | Bug tracker: id, severity, drone, build, steps, expected vs actual, assignee, retest. Fail items from the latest field report and FAIL / BLOCKED from the last SIM run. Failed SIM tests on this computer also show the matching log from `px4-sim-docker/multi-drone`, with a **Download** button next to each file. **Export PDF** of this page. |
 | **Deploy** | Pre-departure checklist with live locations; **Update location** on aircraft, packs and rotator. **Export PDF** of this page. |
-| **GNSS denied logs** | GNSS_Denied_Flight_Log.xlsx totals window (flights / minutes / hours), a green 0–100 h bar above hours, and airframe totals. The bar shows how many GNSS-denied hours are still needed to reach 100 h. **Import field test report** (PDF or Word) adds those minutes and hours, including Word reports with `HH:MM – Flight NN` and `Flight Duration`. **Export PDF** of this page. |
+| **GNSS denied logs** | GNSS_Denied_Flight_Log.xlsx totals window (flights / minutes / hours), a green 0–100 h bar above hours, and airframe totals. The bar shows how many GNSS-denied hours are still needed to reach 100 h. **Import field test report** (PDF or Word) adds those minutes and hours, and writes the same file to Last field report on Today. **Export PDF** of this page. |
 | **Networking** | IBB / Skyfence / Agri tabs (same sheets as Networking_Convention_Overview.xlsx). Each tab lists only that family’s ReFly name, Jetson IP, gimbal IP and Silvus IP, plus SkyHives (Boardcom, spoiler, Silvus, genset) and tracking antennas (Retrack / Silvus). Search within the selected family. Agri radio is DoodleLabs. **Export PDF** of the open tab. |
-| **Reports** | Flight-report index, **Import field report** (Share paste, Print PDF, or JSON), evidence organizer (ULog / QGC / pcap names). Matched SIM logs on this computer have a **Download** button. **Export PDF** writes **every page** into one file. |
+| **Reports** | Flight-report index, **Import field report** (Share paste, Print PDF, Word field test report, or JSON), evidence organizer (ULog / QGC / pcap names). Matched SIM logs on this computer have a **Download** button. **Export PDF** writes **every page** into one file. |
 
 A failed simulator or field run can create an issue, keep the ULog against that drone and build, show on Today as an outstanding retest, and later be compared with the next Jenkins build.
 
@@ -274,9 +274,9 @@ The iPhone home-screen app cannot read the local SIM Flight Testing server or Dr
 
 Safari keeps a home-screen copy of the app. After GitHub Actions is green, open this URL **in Safari** (not Chrome, and not the home-screen icon first):
 
-https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.49
+https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.50
 
-Pull down to refresh until the header shows `v0.2.49`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
+Pull down to refresh until the header shows `v0.2.50`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
 
 1. Swipe FTOD out of the app switcher, then open it again.
 2. Last resort: delete the home-screen icon and Add to Home Screen from Safari again.
@@ -331,6 +331,8 @@ npm run typecheck
 ```
 
 ## Status
+
+**0.2.50** Importing a Word field test report on GNSS denied logs also updates Last field report on Today (4 Dec 2026 UV Field 8, Lorenzo, 12 GNSS-denied Pass flights on ReFly-007). Header `v0.2.50`. Publish with `git pull origin main && git push github main`.
 
 **0.2.49** GNSS denied logs import reads Word field reports that list `HH:MM – Flight NN` and `Flight Duration` (4 Dec 2026 GNSS-denied precision landing: 12 flights, 43.5 min on ReFly-007; one flight duration not recorded). Header `v0.2.49`. Publish with `git pull origin main && git push github main`.
 

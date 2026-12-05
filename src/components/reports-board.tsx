@@ -95,8 +95,9 @@ function ImportReporterCard() {
         <CardTitle>Import field report</CardTitle>
         <CardDescription>
           Export Report on the Linux reporter writes a Chromium PDF. Upload that PDF here
-          (including 23-Oct-2026.pdf), or paste Share text from the iPhone reporter. A save
-          in the same laptop browser is picked up within a second.
+          (including 23-Oct-2026.pdf), paste Share text from the iPhone reporter, or upload a
+          Word field test report (the same file as GNSS denied logs). A save in the same laptop
+          browser is picked up within a second.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
@@ -127,7 +128,7 @@ function ImportReporterCard() {
             PDF or JSON
             <Input
               type="file"
-              accept=".pdf,.json,.txt,application/pdf,application/json,text/plain"
+              accept=".pdf,.docx,.json,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/json,text/plain"
               disabled={busy}
               onChange={(event) => {
                 const file = event.target.files?.[0];
