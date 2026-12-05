@@ -1,422 +1,377 @@
 {
-  "conclusion": "Overall test result: PASS WITH OBSERVATIONS.",
+  "conclusion": "The field testing conducted at Field 8 demonstrated consistent autonomous flight performance in GNSS-Denied mode across multiple mission altitudes, durations, and configurations.\n A total of 12 GNSS-Denied flights were successfully completed, with approximately 43 minutes and 30 seconds of recorded flight time, excluding one flight whose duration was not recorded.\n All 12 completed missions resulted in successful autonomous returns and precision landings on the Hive, without requiring manual intervention.\n The only operational issue encountered was insufficient onboard storage, which prevented one mission from passing its pre-flight checks. Following manual storage cleanup, testing resumed successfully without further reported interruptions.",
   "flights": [
     {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
-      "logName": "",
-      "captureName": "",
-      "attachments": [],
       "number": 1,
-      "objectiveType": "April Tag Landing test",
+      "vehiclePlate": "",
+      "objectiveType": "Integration Test",
       "objectiveType2": "",
-      "objective": "Manual Flight in GPS Mode: Initial Precision Landing",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
+      "observer": "Lorenzo",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
       "equipment": [
-        "refly-sf-032"
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
       ],
-      "dateTime": "2026-10-19T11:54",
-      "duration": "1min",
+      "dateTime": "2026-12-04T11:20:00",
+      "duration": "2 minutes and 30 seconds",
       "modes": [
-        "Posctl"
+        "GNSS-Denied"
       ],
-      "mission": "Performed a manual flight in GPS mode. A precision landing command was issued from the computer.\nThe drone successfully initiated and completed the landing procedure. However, it did not land precisely at the centre of the AprilTag.",
+      "mission": "Mission altitude 100 m. The drone autonomously took off from the Hive and proceeded to the Holding Location at an altitude of 30 m. It then climbed to the designated mission altitude of 100 m and successfully executed the assigned task.\n Upon completion, the drone returned to the Holding Location, proceeded toward the Hive, and performed a successful autonomous landing.",
       "anomalies": "",
       "action": "",
-      "result": "Pass"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 2,
-      "objectiveType": "April Tag Landing test",
+      "vehiclePlate": "",
+      "objectiveType": "Integration Test",
       "objectiveType2": "",
-      "objective": "GPS Mode: Repeated Landing Attempts from 10 m Altitude",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
+      "observer": "Lorenzo",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
       "equipment": [
-        "refly-sf-032",
-        "battery 39"
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
       ],
-      "dateTime": "2026-10-19T00:08",
-      "duration": "2min",
+      "dateTime": "2026-12-04T11:35:00",
+      "duration": "3 minutes",
       "modes": [
-        "Posctl"
+        "GNSS-Denied"
       ],
-      "mission": "During the second flight, the drone climbed to 10 m altitude and was moved approximately 10 m away from the take-off position.\nA landing command was issued from the computer. On the first two attempts, the drone climbed to 30 m and switched to Loiter mode instead of completing the landing.\nOn the third attempt, I manually lowered the drone to approximately 5 m altitude. After another landing command was issued, the drone moved above the AprilTag and completed the landing autonomously.\nHowever, the drone again landed off-centre relative to the AprilTag.",
+      "mission": "Mission altitude 90 m. The drone followed the same operational sequence as in the previous flight, with the mission altitude reduced to 90 m.\n The mission was successfully completed, followed by an autonomous return and safe landing on the Hive.",
       "anomalies": "",
       "action": "",
-      "result": "Pass with observations"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 3,
-      "objectiveType": "April Tag Landing test",
+      "vehiclePlate": "",
+      "objectiveType": "Integration Test",
       "objectiveType2": "",
-      "objective": "GPS Mode: Landing Attempts from Different Positions",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
+      "observer": "Lorenzo",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
       "equipment": [
-        "refly-sf-032",
-        "battery 39"
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
       ],
-      "dateTime": "2026-10-19T12:16",
-      "duration": "2min",
+      "dateTime": "2026-12-04T11:44:00",
+      "duration": "3 minutes",
       "modes": [
-        "Posctl"
+        "GNSS-Denied"
       ],
-      "mission": "Performed another manual flight. The drone was positioned approximately 15 m away from the AprilTag at an altitude of 5 m.\nAttempt 1: After the landing command, the drone climbed to 30 m and switched to Loiter.\nAttempt 2: The drone was lowered to 5 m again. After the landing command, it climbed to 18.7 m, moved above the AprilTag, then climbed further to 30 m and switched to Loiter.\nAttempt 3: The drone was lowered to 5 m and positioned approximately 10 m away from the AprilTag. Following the landing command, it moved towards the AprilTag. It first climbed to approximately 18 m, then returned above the AprilTag and landed autonomously.\nThe final landing was successful, although the drone did not touch down precisely at the centre of the AprilTag.",
+      "mission": "Mission altitude 90 m. The previous mission was repeated to evaluate the consistency and repeatability of autonomous GNSS-Denied operations.\n The drone successfully completed the mission and autonomously landed on the Hive without requiring manual intervention.",
       "anomalies": "",
       "action": "",
-      "result": "Pass with observations"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 4,
-      "objectiveType": "April Tag Landing test",
+      "vehiclePlate": "",
+      "objectiveType": "Integration Test",
       "objectiveType2": "",
-      "objective": "AprilTag Movement During Precision Landing",
-      "equipment": [
-        "refly-sf-032",
-        "battery 39"
-      ],
-      "dateTime": "2026-10-19T12:40",
-      "duration": "",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "",
-      "anomalies": "Performed another flight, climbing to an altitude of 10 m. A rope was attached to the AprilTag to allow it to be moved during the landing procedure.\nOnce the drone detected the AprilTag and began descending, we slightly rotated the AprilTag.\nThe drone then climbed back to approximately 10 m and attempted to reacquire the AprilTag. After detecting it again, the drone restarted the landing procedure.\nWhen the drone descended to approximately 0.5 m above the AprilTag, we pulled the AprilTag away from underneath the drone. The drone then landed on the ground.",
-      "action": "",
-      "result": "Pass"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
       "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
+      "equipment": [
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
+      ],
+      "dateTime": "2026-12-04T11:55:00",
+      "duration": "3 minutes",
+      "modes": [
+        "GNSS-Denied"
+      ],
+      "mission": "Mission altitude 70 m. The same mission was repeated with the mission altitude reduced to 70 m.\n The drone successfully executed the assigned task, returned to the Hive, and completed an autonomous precision landing.\n 4. Pre-Flight Check Issue\n 12:10 – Insufficient Onboard Storage\n During preparation for another GNSS-Denied mission with ReFly-007, the drone was unable to complete its pre-flight checks due to insufficient available space on its onboard storage.\n As a result, the mission could not be initiated.\n Corrective Action:\n Unnecessary files were removed from the onboard storage to free up sufficient disk space and allow testing to continue.\n Following this corrective action, flight operations resumed successfully.\n 5. Continuation of GNSS-Denied Flight Tests",
+      "anomalies": "",
+      "action": "",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 5,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GNSS-Denied Mode: AprilTag Detected but Landing Not Initiated",
-      "equipment": [
-        "refly-sf-032",
-        "battery 39"
-      ],
-      "dateTime": "2026-10-19T13:10",
-      "duration": "2min",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "Performed another flight and climbed to 10 m. The drone was moved slightly to the left and its yaw orientation was adjusted. GNSS-Denied mode was then enabled, and a landing command was issued from the computer.\nThe drone moved above the AprilTag and detected it, but the landing procedure did not start.\nI then reduced the altitude slightly, moved the drone further to the left, and adjusted its yaw orientation again.\nAfter approximately one minute, the drone began drifting autonomously to the left while losing altitude.\nTo recover control, I switched back to GPS mode, selected Manual mode, and landed the drone safely.",
-      "anomalies": "The drone began drifting autonomously to the left while losing altitude.",
-      "action": "To recover control, I switched back to GPS mode, selected Manual mode, and landed the drone safely.",
-      "result": "Fail"
-    },
-    {
       "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
       "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
+      "equipment": [
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
+      ],
+      "dateTime": "2026-12-04T12:30:00",
+      "duration": "3 minutes",
+      "modes": [
+        "GNSS-Denied"
+      ],
+      "mission": "Mission altitude 60 m. Following the resolution of the onboard storage issue, the previous mission was repeated at a reduced altitude of 60 m.\n All mission phases were completed successfully, including autonomous navigation, return to the Hive, and precision landing.",
+      "anomalies": "",
+      "action": "",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 6,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GNSS-Denied Mode: Landing Command Not Executed",
-      "equipment": [
-        "refly-sf-032",
-        "battery 39"
-      ],
-      "dateTime": "2026-10-19T13:22",
-      "duration": "2min",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "Performed another flight, climbing to 8 m. The drone was moved slightly to the left, and its yaw orientation was adjusted before enabling GNSS-Denied mode.\nA landing command was issued from the computer, but the drone remained at approximately 8 m altitude and did not initiate the landing procedure.\nI switched back to GPS mode, selected Manual mode, and landed the drone safely.",
-      "anomalies": "The drone did not initiate the landing",
-      "action": "I switched back to GPS mode, selected Manual mode, and landed the drone safely.",
-      "result": "Fail"
-    },
-    {
       "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
       "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
+      "equipment": [
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
+      ],
+      "dateTime": "2026-12-04T12:40:00",
+      "duration": "3 minutes",
+      "modes": [
+        "GNSS-Denied"
+      ],
+      "mission": "The drone autonomously took off from the Hive, proceeded to the Holding Location, and executed the assigned mission task.\n After completing the task, the drone returned to the Holding Location, descended to 30 m, proceeded toward the Hive, and landed autonomously and safely.",
+      "anomalies": "",
+      "action": "",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 7,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GNSS Denied landing. Repeated Aborted Landing Attempts",
-      "equipment": [
-        "refly-sf-032",
-        "battery 43"
-      ],
-      "dateTime": "2026-10-19T14:25",
-      "duration": "3min",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "During this flight, the drone climbed to 10 m. Its position was shifted slightly to the left, and its yaw orientation was adjusted.\nThe drone moved above the AprilTag and began descending. However, at approximately 20 cm above the ground, it climbed back to 10 m.\nThis sequence occurred three times. Following the third attempt, the drone climbed to 30 m and remained at that altitude.\nI switched back to GPS mode, selected Manual mode, and landed the drone safely.",
-      "anomalies": "The drone climbed to 30 m and remained at that altitude.",
-      "action": "I switched back to GPS mode, selected Manual mode, and landed the drone safely.",
-      "result": "Fail"
-    },
-    {
       "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
       "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
+      "equipment": [
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
+      ],
+      "dateTime": "2026-12-04T12:50:00",
+      "duration": "3 minutes",
+      "modes": [
+        "GNSS-Denied"
+      ],
+      "mission": "Mission altitude 40 m. The same mission was repeated at a reduced altitude of 40 m to evaluate autonomous navigation and landing performance at a lower mission altitude.\n The drone successfully completed the mission and autonomously landed on the Hive.",
+      "anomalies": "",
+      "action": "",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 8,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GPS Mode: Offboard Mode Controller and Tective MAVLink Update",
-      "equipment": [
-        "refly-sf-032",
-        "battery 43"
-      ],
-      "dateTime": "2026-10-19T14:40",
-      "duration": "2min",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "Performed another flight in GPS mode, climbing to 10 m.\nBefore the flight, the Offboard mode controller was changed and an update was applied to Tective MAVLink.\nThe drone moved above the AprilTag but then climbed to 30 m and remained there.\nI took manual control and landed the drone safely.",
-      "anomalies": "The drone climbed to 30 m and remained there.",
-      "action": "I took manual control and landed the drone safely.",
-      "result": "Fail"
-    },
-    {
       "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
       "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
+      "equipment": [
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
+      ],
+      "dateTime": "2026-12-04T13:00:00",
+      "duration": "Approximately 4 minutes",
+      "modes": [
+        "GNSS-Denied"
+      ],
+      "mission": "A different and more complex mission was initiated to evaluate the drone's performance during extended autonomous operations.\n The drone successfully executed the mission, returned to the Hive, and performed an autonomous precision landing in GNSS-Denied mode.",
+      "anomalies": "",
+      "action": "",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 9,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GPS Mode: Successful Landing Following Software Changes",
+      "vehiclePlate": "",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
+      "observer": "Lorenzo",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
       "equipment": [
-        "refly-sf-032",
-        "battery 43"
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
       ],
-      "dateTime": "2026-10-19T14:50",
-      "duration": "2min",
+      "dateTime": "2026-12-04T13:15:00",
+      "duration": "5 minutes",
       "modes": [
-        "Posctl"
+        "GNSS-Denied"
       ],
-      "mission": "Performed another flight using the changes introduced before the previous flight.\nThe drone climbed to 10 m. I then moved it slightly and adjusted its yaw orientation.\nAlmost immediately, the drone moved above the AprilTag and landed autonomously.",
+      "mission": "Mission altitude 90 m. A different mission with an extended flight duration was conducted at an altitude of 90 m.\n The drone successfully followed the assigned task, autonomously returned to the Hive, and landed safely without manual intervention.",
       "anomalies": "",
       "action": "",
-      "result": "Pass"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 10,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GPS Mode: Two Additional Successful Landings",
+      "vehiclePlate": "",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
+      "observer": "Lorenzo",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
       "equipment": [
-        "refly-sf-032",
-        "battery 43"
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
       ],
-      "dateTime": "2026-10-19T14:53",
-      "duration": "3min",
+      "dateTime": "2026-12-04T13:25:00",
+      "duration": "5 minutes",
       "modes": [
-        "Posctl"
+        "GNSS-Denied"
       ],
-      "mission": "Performed two additional flights using a procedure similar to the previous flight.\nIn both flights, the drone autonomously landed on the AprilTag in GPS mode.",
+      "mission": "Another mission with a different configuration was conducted to further evaluate autonomous flight performance.\n The drone successfully completed the assigned mission and performed a safe autonomous landing on the Hive.",
       "anomalies": "",
       "action": "",
-      "result": "Pass"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 11,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GNSS-Denied Mode: Two Consecutive Autonomous Landings",
+      "vehiclePlate": "",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
+      "observer": "Lorenzo",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
       "equipment": [
-        "refly-sf-032",
-        "battery 43"
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
       ],
-      "dateTime": "2026-10-19T15:13",
-      "duration": "",
-      "modes": [],
-      "mission": "Performed two consecutive flight/landing cycles without returning the drone and land it between the two attempts.\nFor each attempt, the drone climbed to 10 m, was moved slightly to the left, and had its yaw orientation adjusted before GNSS-Denied mode was enabled.\nA landing command was then issued from the computer.\nOn both attempts, the drone moved above the AprilTag and landed autonomously.\nHowever, neither landing was precisely centred on the AprilTag.",
+      "dateTime": "2026-12-04T13:37:00",
+      "duration": "Not recorded",
+      "modes": [
+        "GNSS-Denied"
+      ],
+      "mission": "A mission containing a larger task was initiated to further evaluate autonomous navigation capabilities.\n The drone successfully executed the entire mission, returned to the Hive, and completed a safe autonomous landing in GNSS-Denied mode.",
       "anomalies": "",
       "action": "",
-      "result": "Pass"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
+      "attachments": []
+    },
+    {
       "number": 12,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GNSS-Denied Mode: Initial Forward Drift",
-      "equipment": [
-        "refly-sf-032",
-        "battery 43"
-      ],
-      "dateTime": "2026-10-19T15:50",
-      "duration": "1min",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "",
-      "anomalies": "Performed another flight at 10 m altitude. The drone was moved slightly to the left, and its yaw orientation was adjusted.\nThe drone initially began drifting forward.\nI switched to Manual mode and repositioned it to approximately its previous position, almost directly above the AprilTag. I then enabled GNSS-Denied mode again.\nThe drone subsequently completed the landing autonomously.",
-      "action": "",
-      "result": "Pass with observations"
-    },
-    {
       "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
+      "objectiveType": "Integration Test",
+      "objectiveType2": "",
+      "objective": "GNSS Denied precision landing test",
+      "location": "UV Field 8",
+      "operator": "Lorenzo",
       "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
-      "logName": "",
-      "captureName": "",
-      "attachments": [],
-      "number": 13,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GNSS-Denied Mode: Aborted Descent and Recovery",
+      "category": "",
+      "weather": "temperature : 9 C Feel like 8 wind : 2 btf-15km/h Gusts Clouds : Cloudy",
       "equipment": [
-        "refly-sf-032",
-        "battery 43"
+        "ReFly-007",
+        "Hive-004",
+        "GCS-004",
+        "4 Batteries",
+        "AprilTag"
       ],
-      "dateTime": "2026-10-19T16:00",
-      "duration": "2min",
+      "dateTime": "2026-12-04T13:53:00",
+      "duration": "9 minutes",
       "modes": [
-        "Posctl"
+        "GNSS-Denied"
       ],
-      "mission": "Performed a flight using the same procedure as the previous attempt.\nThe drone began its landing approach but climbed back to approximately 14 m when it was around 20 cm above the ground.\nIt subsequently attempted the landing again and completed it autonomously.",
+      "mission": "The final flight of the day consisted of an extended-duration mission.\n The drone successfully executed the entire mission, autonomously returned to the Hive, and completed a safe precision landing without requiring manual intervention.\n 6. Equipment Breakdown and Departure\n 14:20 – End of Field Testing\n We completed the field testing activities, dismantled and packed the equipment, and departed Field 8 to return to the company.\n 7 . Issues Identified and Recommended Follow-Up\n Issue 01 – Insufficient Onboard Storage\n Affected Drone: ReFly-007\n Severity: Medium – Operational availability\n Status: Temporarily resolved\n The drone was unable to complete its pre-flight checks due to insufficient onboard storage capacity. Manual file deletion was required before flight operations could resume.\n Recommended Follow-Up:\n Implement continuous onboard storage monitoring.\n Display available drone storage capacity in SkyCommand.\n Implement a low-storage warning before the critical threshold is reached.\n Introduce an automated log retention and cleanup mechanism.\n Conclusion\n The field testing conducted at Field 8 demonstrated consistent autonomous flight performance in GNSS-Denied mode across multiple mission altitudes, durations, and configurations.\n A total of 12 GNSS-Denied flights were successfully completed, with approximately 43 minutes and 30 seconds of recorded flight time, excluding one flight whose duration was not recorded.\n All 12 completed missions resulted in successful autonomous returns and precision landings on the Hive, without requiring manual intervention.\n The only operational issue encountered was insufficient onboard storage, which prevented one mission from passing its pre-flight checks. Following manual storage cleanup, testing resumed successfully without further reported interruptions.\n - when enabling gnss denied we should -> change landing type to vision automatically\n - increase minimum mission altitude to 80 or something (or at least warn you) for the gnss quality\n - increase the holding location alt to 60 or something (this must be lower than the minimum alt for mission, otherwise prolemas)\n\n issues with running out of disk. 130 gb were only detection and gnss logs\n starting mission needs to wait longer for the gnss denied to set up. it thinks it’s in null island and then goes rtl. you can then set it to mission and fly normally.",
       "anomalies": "",
       "action": "",
-      "result": "Pass with observations"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
+      "result": "Pass",
       "logName": "",
       "captureName": "",
-      "attachments": [],
-      "number": 14,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "GNSS-Denied Mode: Aborted Descent to 16 m",
-      "equipment": [
-        "refly-sf-032",
-        "battery 43"
-      ],
-      "dateTime": "2026-10-19T16:03",
-      "duration": "2min",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "Performed another flight using the same procedure as the previous attempt.\nDuring the landing process, the drone climbed to approximately 16 m before successfully completing the landing autonomously.",
-      "anomalies": "",
-      "action": "",
-      "result": "Pass with observations"
-    },
-    {
-      "vehiclePlate": "",
-      "location": "Unmanned Valley / Field 10",
-      "operator": "John",
-      "observer": "Lorenzo",
-      "category": "Multirotor UAVs",
-      "weather": "temperature : 15 Celcius wind : 3 btf-West-Gusts 30 km/h Clouds : Cloudy",
-      "logName": "",
-      "captureName": "",
-      "attachments": [],
-      "number": 15,
-      "objectiveType": "April Tag Landing test",
-      "objectiveType2": "GNSS Denied",
-      "objective": "Three Additional GNSS-Denied Landing Attempts",
-      "equipment": [
-        "refly-sf-032",
-        "battery 43"
-      ],
-      "dateTime": "2026-10-19T16:10",
-      "duration": "4min",
-      "modes": [
-        "Posctl"
-      ],
-      "mission": "Performed three additional flights using a procedure similar to the previous attempt.\nAttempt 1: The drone landed autonomously.\nAttempt 2: The drone landed autonomously.\nAttempt 3: The drone initially climbed to approximately 14 m, attempted the landing again, and then landed autonomously.",
-      "anomalies": "",
-      "action": "",
-      "result": "Pass with observations"
+      "attachments": []
     }
   ]
 }

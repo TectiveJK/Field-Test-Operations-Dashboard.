@@ -296,11 +296,10 @@ export function reporterKey(store: ReporterStore | null): string {
   return `${scored.length}|${latestTime(store)}|${results}|${store.conclusion}`;
 }
 
-export function preferReporter(local: ReporterStore | null, remote: ReporterStore | null): ReporterStore {
+function pickReporter(local: ReporterStore | null, remote: ReporterStore | null): ReporterStore | null {
   const left = slimReporterStore(isEmptyReporterDraft(local) ? null : local);
   const right = slimReporterStore(isEmptyReporterDraft(remote) ? null : remote);
-  if (!left && !right) return SNAPSHOT_REPORTER;
-  if (!left) return right ?? SNAPSHOT_REPORTER;
+  if (!left) return right;
   if (!right) return left;
   const leftDay = campaignDay(left);
   const rightDay = campaignDay(right);
@@ -321,6 +320,10 @@ export function preferReporter(local: ReporterStore | null, remote: ReporterStor
   }
   if (leftScored !== rightScored) return leftScored > rightScored ? left : right;
   return reporterKey(left).length >= reporterKey(right).length ? left : right;
+}
+
+export function preferReporter(local: ReporterStore | null, remote: ReporterStore | null): ReporterStore {
+  return pickReporter(pickReporter(local, remote), SNAPSHOT_REPORTER) ?? SNAPSHOT_REPORTER;
 }
 
 export function overallFromReporter(store: ReporterStore): RunResult {

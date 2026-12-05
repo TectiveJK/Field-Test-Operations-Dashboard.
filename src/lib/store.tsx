@@ -267,6 +267,7 @@ function subscribe(listener: () => void) {
     readMeta();
     lastSim = preferSim(readSimStore(), readCachedSimStore());
     lastReporter = preferReporter(readReporterStore(), null);
+    persistReporterStore(lastReporter);
     reporterLockedKey = readReporterLock();
     if (reporterLockedKey && reporterKey(lastReporter) !== reporterLockedKey) {
       reporterLockedKey = "";
@@ -773,6 +774,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localUpdatedAt = "";
     lastSim = preferSim(readSimStore(), readCachedSimStore());
     lastReporter = preferReporter(readReporterStore(), null);
+    persistReporterStore(lastReporter);
     gnssImports = [];
     cacheGnssImports([]);
     memory = applyHardware(
