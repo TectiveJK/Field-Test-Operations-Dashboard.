@@ -192,19 +192,25 @@ const GNSS_HINT =
 
 export function durationMinutes(raw: string): number | null {
   const text = String(raw ?? "").trim();
-  if (!text || /^(n\/a|none|unknown)$/i.test(text)) return null;
+  if (!text) return null;
+  if (/^(n\/a|none|unknown|not recorded)$/i.test(text)) return null;
+  if (/not recorded/i.test(text) && !/\d/.test(text.replace(/not recorded/gi, ""))) return null;
+  const minAndSec = text.match(
+    /(\d+(?:\.\d+)?)\s*min(?:ute)?s?\s*(?:and\s+)?(\d+(?:\.\d+)?)\s*sec(?:ond)?s?/i
+  );
+  if (minAndSec) return Number(minAndSec[1]) + Number(minAndSec[2]) / 60;
   const hm = text.match(/(\d+)\s*h(?:ours?)?\s*(\d+(?:\.\d+)?)\s*m(?:in(?:ute)?s?)?/i);
   if (hm) return Number(hm[1]) * 60 + Number(hm[2]);
-  const clock = text.match(/\b(\d{1,2}):(\d{2})(?::(\d{2}))?\b/);
-  if (clock) {
-    const hours = Number(clock[1]);
-    const minutes = Number(clock[2]);
-    const seconds = Number(clock[3] || 0);
-    if (hours < 24 && minutes < 60 && (hours > 0 || minutes > 0 || seconds > 0)) {
+  const clockOnly = text.match(/^(?:approx(?:imately)?\s+)?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/i);
+  if (clockOnly) {
+    const hours = Number(clockOnly[1]);
+    const minutes = Number(clockOnly[2]);
+    const seconds = Number(clockOnly[3] || 0);
+    if (hours < 24 && minutes < 60 && seconds < 60 && (hours > 0 || minutes > 0 || seconds > 0)) {
       return hours * 60 + minutes + seconds / 60;
     }
   }
-  const minutes = text.match(/(\d+(?:\.\d+)?)\s*(?:min(?:ute)?s?|m)\b/i);
+  const minutes = text.match(/(\d+(?:\.\d+)?)\s*min(?:ute)?s?\b/i);
   if (minutes) return Number(minutes[1]);
   const hoursOnly = text.match(/(\d+(?:\.\d+)?)\s*h(?:ours?)?\b/i);
   if (hoursOnly) return Number(hoursOnly[1]) * 60;
@@ -230,11 +236,72 @@ function stampTime(iso: string, fallback: string) {
 }
 
 function droneFromText(text: string) {
-  const match = text.match(/\b(?:ReFly|Refly)[\s-]*(IBB[\s-]*)?(\d{3})\b/i);
-  if (match) return `ReFly-${match[2]}`;
+  const match = text.match(/\b(?:ReFly|Refly)[\s-]*(?:IBB[\s-]*)?(\d{3})\b/i);
+  if (match) return `ReFly-${match[1]}`;
+  const short = text.match(/\b(?:ReFly|Refly|drone)[\s-]*(\d{1,3})\b/i);
+  if (short) return `ReFly-${short[1].padStart(3, "0")}`;
   const sky = text.match(/\bSkyHive[\s-]*SF[\s-]*(\d{3})\b/i);
   if (sky) return `SkyHive-SF-${sky[1]}`;
   return "Unspecified";
+}
+
+function parseDmy(text: string) {
+  const match = text.match(/\b(?:Date\s*:?\s*)?(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})\b/i);
+  if (!match) return "";
+  let year = Number(match[3]);
+  if (year < 100) year += 2000;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  if (year < 2020 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) return "";
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function reportDate(text: string, source: string) {
+  const iso = text.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (iso) return iso[1];
+  return parseLooseDate(text) || parseLooseDate(source) || parseDmy(text) || todayIso();
+}
+
+function labeledLine(block: string, label: string) {
+  const escaped = label.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return block.match(new RegExp(`(?:^|\\n)\\s*${escaped}\\s*:\\s*([^\\n]+)`, "i"))?.[1]?.trim() ?? "";
+}
+
+function flightsFromNarrative(text: string, source: string, reportGnss: boolean): GnssFlight[] {
+  const starts = [
+    ...text.matchAll(/(?:^|\n)\s*(?:(\d{1,2}:\d{2})\s*[\u2013\u2014-]\s*)?Flight\s+(\d+)\b/gi),
+  ];
+  if (!starts.length) return [];
+  const date = reportDate(text, source);
+  const fallbackDrone = droneFromText(text);
+  const rows: GnssFlight[] = [];
+  for (let index = 0; index < starts.length; index++) {
+    const match = starts[index];
+    const start = match.index ?? 0;
+    const end = starts[index + 1]?.index ?? text.length;
+    const block = text.slice(start, end);
+    const mode = labeledLine(block, "Flight Mode");
+    if (!reportGnss && !looksGnss(block) && !looksGnss(mode)) continue;
+    const durationRaw = labeledLine(block, "Flight Duration") || labeledLine(block, "Duration");
+    const minutes = durationMinutes(durationRaw);
+    const number = match[2] || String(index + 1);
+    const clock = match[1] || "";
+    const drone = droneFromText(block) === "Unspecified" ? fallbackDrone : droneFromText(block);
+    rows.push({
+      id: `imp-${source}-f${number}`,
+      date,
+      drone,
+      time: clock ? clock.padStart(5, "0") : "",
+      flights: 1,
+      minutes,
+      notes: [mode ? `Modes ${mode}` : "GNSS-denied from imported field report", minutes == null ? "Duration not stated" : ""]
+        .filter(Boolean)
+        .join(". "),
+      source,
+      imported: true,
+    });
+  }
+  return rows;
 }
 
 function flightsFromReporter(store: ReporterStore, source: string, wholeReportGnss: boolean): GnssFlight[] {
@@ -286,31 +353,11 @@ function flightsFromText(text: string, source: string): GnssFlight[] {
     if (fromStore.length) return fromStore;
     if (reportGnss) return flightsFromReporter(reporter, source, true);
   }
+  const narrative = flightsFromNarrative(text, source, reportGnss);
+  if (narrative.length) return narrative;
   if (!reportGnss) return [];
-  const date =
-    text.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] ||
-    parseLooseDate(text) ||
-    todayIso();
+  const date = reportDate(text, source);
   const drone = droneFromText(text);
-  const blocks = [...text.matchAll(/(?:^|\n)\s*Flight\s+(\d+)\b([\s\S]*?)(?=(?:^|\n)\s*Flight\s+\d+\b|$)/gi)];
-  if (blocks.length) {
-    return blocks.map((match, index) => {
-      const body = match[2] || "";
-      const minutes = durationMinutes(body) ?? durationMinutes(grabDurationLine(body));
-      const time = body.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/)?.[0] ?? "";
-      return {
-        id: `imp-${source}-f${match[1] || index + 1}`,
-        date,
-        drone: droneFromText(body) === "Unspecified" ? drone : droneFromText(body),
-        time,
-        flights: 1,
-        minutes,
-        notes: looksGnss(body) ? "GNSS-denied from imported field report" : "Imported field report",
-        source,
-        imported: true,
-      };
-    });
-  }
   const minutes = sumDurationMentions(text);
   if (minutes == null) return [];
   return [
@@ -326,10 +373,6 @@ function flightsFromText(text: string, source: string): GnssFlight[] {
       imported: true,
     },
   ];
-}
-
-function grabDurationLine(text: string) {
-  return text.match(/Duration[:\s]+([^\n]+)/i)?.[1] ?? "";
 }
 
 function sumDurationMentions(text: string) {
@@ -390,24 +433,60 @@ async function inflateZip(bytes: Uint8Array) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
+function findEocd(view: DataView, length: number) {
+  const min = Math.max(0, length - 22 - 65535);
+  for (let i = length - 22; i >= min; i--) {
+    if (readU32(view, i) === 0x06054b50) return i;
+  }
+  return -1;
+}
+
+async function zipPayload(bytes: Uint8Array, method: number, start: number, compressed: number) {
+  const payload = bytes.subarray(start, start + compressed);
+  if (method === 0) return payload;
+  if (method === 8) return inflateZip(payload);
+  throw new Error("zip");
+}
+
 async function zipFile(bytes: Uint8Array, name: string) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const latin = new TextDecoder("latin1");
+  const eocd = findEocd(view, bytes.length);
+  if (eocd >= 0) {
+    const entries = readU16(view, eocd + 10);
+    let offset = readU32(view, eocd + 16);
+    for (let i = 0; i < entries && offset + 46 <= bytes.length; i++) {
+      if (readU32(view, offset) !== 0x02014b50) break;
+      const method = readU16(view, offset + 10);
+      const compressed = readU32(view, offset + 20);
+      const nameLen = readU16(view, offset + 28);
+      const extraLen = readU16(view, offset + 30);
+      const commentLen = readU16(view, offset + 32);
+      const localOffset = readU32(view, offset + 42);
+      const fileName = latin.decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
+      if (fileName === name && localOffset + 30 <= bytes.length) {
+        const nameLenL = readU16(view, localOffset + 26);
+        const extraLenL = readU16(view, localOffset + 28);
+        const start = localOffset + 30 + nameLenL + extraLenL;
+        return zipPayload(bytes, method, start, compressed);
+      }
+      offset += 46 + nameLen + extraLen + commentLen;
+    }
+  }
   let offset = 0;
   while (offset + 30 < bytes.length) {
     if (readU32(view, offset) !== 0x04034b50) break;
+    const flags = readU16(view, offset + 6);
     const method = readU16(view, offset + 8);
     const compressed = readU32(view, offset + 18);
     const nameLen = readU16(view, offset + 26);
     const extraLen = readU16(view, offset + 28);
     const fileName = latin.decode(bytes.subarray(offset + 30, offset + 30 + nameLen));
     const start = offset + 30 + nameLen + extraLen;
-    const payload = bytes.subarray(start, start + compressed);
-    if (fileName === name) {
-      if (method === 0) return payload;
-      if (method === 8) return inflateZip(payload);
-      throw new Error("zip");
+    if (!(flags & 0x8) && fileName === name) {
+      return zipPayload(bytes, method, start, compressed);
     }
+    if (flags & 0x8) break;
     offset = start + compressed;
   }
   return null;
@@ -443,7 +522,8 @@ export async function gnssFlightsFromFile(file: File): Promise<GnssFlight[]> {
   if (name.toLowerCase().endsWith(".docx") || asText.startsWith("PK")) {
     try {
       text = await extractDocxText(buffer);
-    } catch {
+    } catch (error) {
+      if (name.toLowerCase().endsWith(".docx")) throw error;
       if (name.toLowerCase().endsWith(".pdf") || asText.startsWith("%PDF")) {
         text = await extractPdfText(buffer);
       } else {
