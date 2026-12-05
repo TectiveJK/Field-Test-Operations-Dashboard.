@@ -34,7 +34,10 @@ import {
   asReporterStore,
   cacheReporterStore,
   isEmptyReporterDraft,
+  persistReporterLock,
+  persistReporterStore,
   preferReporter,
+  readReporterLock,
   readReporterStore,
   reporterKey,
   REPORTER_CACHE_KEY,
@@ -204,13 +207,17 @@ function liveSim(local: SimStore | null, remote: SimStore | null) {
 
 function lockReporter(store: ReporterStore) {
   const next = slimReporterStore(store) ?? store;
-  cacheReporterStore(next);
+  persistReporterStore(next);
   lastReporter = next;
   reporterLockedKey = reporterKey(next);
+  persistReporterLock(reporterLockedKey);
 }
 
 function unlockReporterIfPublished(remote: ReporterStore | null) {
-  if (reporterLockedKey && reporterKey(remote) === reporterLockedKey) reporterLockedKey = "";
+  if (reporterLockedKey && reporterKey(remote) === reporterLockedKey) {
+    reporterLockedKey = "";
+    persistReporterLock("");
+  }
 }
 
 function liveReporter(local: ReporterStore | null, remote: ReporterStore | null) {
@@ -260,6 +267,11 @@ function subscribe(listener: () => void) {
     readMeta();
     lastSim = preferSim(readSimStore(), readCachedSimStore());
     lastReporter = preferReporter(readReporterStore(), null);
+    reporterLockedKey = readReporterLock();
+    if (reporterLockedKey && reporterKey(lastReporter) !== reporterLockedKey) {
+      reporterLockedKey = "";
+      persistReporterLock("");
+    }
     gnssImports = readGnssImports();
     const persisted = applyReporterDraft(applySimLastRun(readPersisted(), lastSim), lastReporter);
     const shared = readSharedHardware();
@@ -312,7 +324,7 @@ function attachLiveRefresh() {
     reporterChannel.addEventListener("message", (event) => {
       const store = asReporterStore(event.data);
       if (!store || isEmptyReporterDraft(store)) return;
-      lockReporter(store);
+      lockReporter(preferReporter(store, lastReporter));
       write((current) => applyReporterDraft(current, lastReporter));
     });
   } catch {

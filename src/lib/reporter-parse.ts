@@ -359,7 +359,7 @@ function parseNarrativeFieldReport(text: string): ReporterStore | null {
       category: "",
       weather,
       equipment: flightEquipment,
-      dateTime: clock ? `${date}T${clock}` : `${date}T12:${String(index).padStart(2, "0")}`,
+      dateTime: clock ? `${date}T${clock}:00` : `${date}T12:${String(index).padStart(2, "0")}:00`,
       duration,
       modes: mode ? [mode] : [],
       mission: [altitude ? `Mission altitude ${altitude}.` : "", narrativeMission(block)]
