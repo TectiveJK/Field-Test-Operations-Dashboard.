@@ -469,6 +469,48 @@ function scoredResults(store: SimStore, runId: string | undefined) {
   return store.results.filter((result) => result.testRunId === runId && hubResult(result.status) !== null);
 }
 
+export function scoredByMission(store: SimStore): SimResult[] {
+  const runs = [...store.runs].sort((a, b) => (b.startedAt || "").localeCompare(a.startedAt || ""));
+  const runRank = new Map(runs.map((run, index) => [run.id, index]));
+  const latest = new Map<string, SimResult>();
+  for (const result of store.results) {
+    if (hubResult(result.status) === null) continue;
+    const previous = latest.get(result.testCaseId);
+    if (!previous) {
+      latest.set(result.testCaseId, result);
+      continue;
+    }
+    const previousTime = previous.executedAt || "";
+    const nextTime = result.executedAt || "";
+    if (nextTime !== previousTime) {
+      if (nextTime > previousTime) latest.set(result.testCaseId, result);
+      continue;
+    }
+    const previousRank = runRank.get(previous.testRunId) ?? Number.MAX_SAFE_INTEGER;
+    const nextRank = runRank.get(result.testRunId) ?? Number.MAX_SAFE_INTEGER;
+    if (nextRank <= previousRank) latest.set(result.testCaseId, result);
+  }
+  const extras: string[] = [];
+  for (const result of store.results) {
+    if (!latest.has(result.testCaseId)) continue;
+    if (SUITE.some((item) => item.id === result.testCaseId) || extras.includes(result.testCaseId)) continue;
+    extras.push(result.testCaseId);
+  }
+  const ordered: SimResult[] = [];
+  for (const mission of SUITE) {
+    const hit = latest.get(mission.id);
+    if (hit) ordered.push(hit);
+  }
+  for (const id of extras) {
+    const hit = latest.get(id);
+    if (hit) ordered.push(hit);
+  }
+  for (const result of latest.values()) {
+    if (!ordered.includes(result)) ordered.push(result);
+  }
+  return ordered;
+}
+
 function statusMark(store: SimStore, runId: string | undefined) {
   return scoredResults(store, runId)
     .map((result) => `${result.testCaseId}:${result.status}:${result.notes ?? ""}`)
@@ -717,12 +759,12 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
       ),
     };
   }
-  if (!run) return next;
+  const scored = scoredByMission(store);
+  if (!run && !scored.length) return next;
+  const sourceRun = run ?? latestSimRun(store);
+  if (!sourceRun) return next;
   const buildId = build?.id ?? next.builds.find((item) => item.id.startsWith("sim-"))?.id ?? "";
 
-  const scored = store.results.filter(
-    (result) => result.testRunId === run.id && hubResult(result.status) !== null
-  );
   next = { ...next, testCases: simCasesFromRun(next, store, scored) };
   const problems = scored.filter(
     (result) => result.status === "failed" || result.status === "blocked"
@@ -734,7 +776,7 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
       kind: "SIM log" as const,
       filename: log.filename,
       droneId: null,
-      testRunId: `${RUN_PREFIX}${run.id}-${result.testCaseId}`,
+      testRunId: `${RUN_PREFIX}${result.testRunId}-${result.testCaseId}`,
       issueId: `${ISSUE_PREFIX}${result.testCaseId}`,
       buildId,
       notes: [
@@ -746,7 +788,7 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
         .join("\n"),
     })),
   );
-  const sameRun = next.runs.some((item) => item.id.startsWith(`${RUN_PREFIX}${run.id}-`));
+  const sameRun = next.runs.some((item) => item.id.startsWith(`${RUN_PREFIX}${sourceRun.id}-`));
   const simEvidence = incomingEvidence.length
     ? incomingEvidence
     : sameRun
@@ -754,23 +796,24 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
       : [];
 
   const simRuns: TestRun[] = scored.map((result) => {
+    const fromRun = store.runs.find((item) => item.id === result.testRunId) ?? sourceRun;
     const evidenceIds = simEvidence
-      .filter((item) => item.testRunId === `${RUN_PREFIX}${run.id}-${result.testCaseId}`)
+      .filter((item) => item.testRunId === `${RUN_PREFIX}${result.testRunId}-${result.testCaseId}`)
       .map((item) => item.id);
     return {
-      id: `${RUN_PREFIX}${run.id}-${result.testCaseId}`,
+      id: `${RUN_PREFIX}${result.testRunId}-${result.testCaseId}`,
       testCaseId: result.testCaseId,
       droneId: "",
       buildId,
-      startedAt: result.executedAt || run.startedAt,
+      startedAt: result.executedAt || fromRun.startedAt,
       environment: "Simulator",
       result: hubResult(result.status) ?? "Not run",
       duration: "—",
       notes: [
-        `SIM Flight Testing · ${run.name}`,
-        run.tester ? `Tester ${run.tester}` : "",
-        run.skyCommandVersion ? `SkyCommand ${run.skyCommandVersion}` : "",
-        run.droneVersion ? `Drone ${run.droneVersion}` : "",
+        `SIM Flight Testing · ${fromRun.name}`,
+        fromRun.tester ? `Tester ${fromRun.tester}` : "",
+        fromRun.skyCommandVersion ? `SkyCommand ${fromRun.skyCommandVersion}` : "",
+        fromRun.droneVersion ? `Drone ${fromRun.droneVersion}` : "",
         result.notes?.trim() || "",
       ]
         .filter(Boolean)
@@ -797,7 +840,7 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
       status: previous?.status && previous.status !== "RESOLVED" ? previous.status : "OPEN",
       droneId: null,
       buildId,
-      testRunId: `${RUN_PREFIX}${run.id}-${result.testCaseId}`,
+      testRunId: `${RUN_PREFIX}${result.testRunId}-${result.testCaseId}`,
       missionType: testCase?.missionType || mission?.category || "Simulator",
       environment: "Simulator",
       stepsToReproduce: (testCase?.steps || mission?.steps.map((step) => `${step.label}: ${step.instruction}`) || [
@@ -815,11 +858,11 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
       ]
         .filter(Boolean)
         .join(" "),
-      assignee: result.tester || run.tester || next.operator,
+      assignee: result.tester || sourceRun.tester || next.operator,
       retestResult: failed
         ? `Retest ${testCase?.name ?? result.testCaseId} on the next SIM run.`
         : "Blocked in SIM. Clear the blocker, then retest.",
-      createdAt: result.executedAt || run.startedAt,
+      createdAt: result.executedAt || sourceRun.startedAt,
     };
   });
 
@@ -831,14 +874,14 @@ export function applySimLastRun(hub: HubState, store: SimStore | null): HubState
 
   const report = {
     id: REPORT_ID,
-    title: `SIM Flight Testing — ${run.name}`,
-    date: (run.startedAt || "").slice(0, 10),
+    title: `SIM Flight Testing — ${sourceRun.name}`,
+    date: (sourceRun.startedAt || "").slice(0, 10),
     droneIds: [] as string[],
     runIds: simRuns.map((item) => item.id),
     summary: [
-      `${run.name}. Tester ${run.tester || "not set"}.`,
-      run.skyCommandVersion ? `SkyCommand ${run.skyCommandVersion}.` : "",
-      run.droneVersion ? `Drone software ${run.droneVersion}.` : "",
+      `${sourceRun.name}. Tester ${sourceRun.tester || "not set"}.`,
+      sourceRun.skyCommandVersion ? `SkyCommand ${sourceRun.skyCommandVersion}.` : "",
+      sourceRun.droneVersion ? `Drone software ${sourceRun.droneVersion}.` : "",
       build?.skyCommand ? `${build.skyCommand}.` : "",
       `${passed} pass, ${failed} fail, ${blocked} blocked of ${scored.length} scored missions.`,
     ]

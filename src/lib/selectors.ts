@@ -74,6 +74,21 @@ export function todayRuns(state: HubState) {
     .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 }
 
+export function latestResults(state: HubState) {
+  const today = todayIso();
+  const sim = state.runs.filter((run) => run.environment === "Simulator");
+  const field = state.runs.filter(
+    (run) => run.environment !== "Simulator" && run.startedAt.startsWith(today)
+  );
+  const simSorted = [...sim].sort((a, b) =>
+    caseLabel(state, a.testCaseId).localeCompare(caseLabel(state, b.testCaseId), "en", {
+      numeric: true,
+    })
+  );
+  const fieldSorted = [...field].sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+  return [...simSorted, ...fieldSorted];
+}
+
 export function openIssues(state: HubState) {
   return state.issues.filter((issue) => issue.status !== "RESOLVED");
 }

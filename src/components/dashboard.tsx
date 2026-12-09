@@ -30,7 +30,7 @@ import {
   openIssues,
   planLabel,
   skippedPlanCarryover,
-  todayRuns,
+  latestResults,
 } from "@/lib/selectors";
 import { summarizeReporter } from "@/lib/reporter-import";
 import { summarizeSim } from "@/lib/sim-import";
@@ -43,7 +43,7 @@ export function Dashboard() {
   const kpi = counts(state);
   const plan = activePlan(state);
   const skipped = skippedPlanCarryover(state);
-  const runs = todayRuns(state);
+  const runs = latestResults(state);
   const issues = openIssues(state);
   const nextIssues = nextActions(state).filter((action) => !action.planId);
   const summary = dailySummary(state);
@@ -358,12 +358,13 @@ export function Dashboard() {
           <CardHeader className="border-b">
             <CardTitle>Latest results</CardTitle>
             <CardDescription>
-              Today&apos;s field flights from Drone Flight Test Reporter, plus SIM cases recorded in this hub
+              Every scored SIM mission (latest result per case), plus today&apos;s field flights from
+              Drone Flight Test Reporter
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             {runs.length === 0 ? (
-              <Empty>No runs recorded today.</Empty>
+              <Empty>No SIM or field results in this hub yet.</Empty>
             ) : (
               <ul className="divide-y">
                 {runs.map((run) => {

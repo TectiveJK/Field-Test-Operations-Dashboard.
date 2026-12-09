@@ -12,7 +12,7 @@ import {
   questionThreeIssues,
   questionThreePlan,
   skippedPlanCarryover,
-  todayRuns,
+  latestResults,
   upcomingPlan,
 } from "@/lib/selectors";
 import {
@@ -173,7 +173,7 @@ function todaySections(
   const kpi = counts(state);
   const plan = activePlan(state);
   const skipped = skippedPlanCarryover(state);
-  const runs = todayRuns(state);
+  const runs = latestResults(state);
   const issues = openIssues(state);
   const actions = nextActions(state);
   const drones = state.drones.filter(isAirframe);
@@ -253,7 +253,7 @@ function todaySections(
   sections.push(
     runs.length
       ? {
-          heading: "Latest results (today)",
+          heading: "Latest results",
           records: runs.map((run) => {
             const drone = droneById(state, run.droneId);
             const build = buildById(state, run.buildId);
@@ -268,7 +268,7 @@ function todaySections(
             };
           }),
         }
-      : { heading: "Latest results (today)", empty: "No runs recorded today." },
+      : { heading: "Latest results", empty: "No SIM or field results in this hub yet." },
     { heading: "Daily summary", intro: dailySummary(state) },
     drones.length
       ? {
