@@ -73,7 +73,7 @@ export const EXISTING_APPS = [
     name: "SIM Flight Testing",
     area: "Simulator testing",
     href: SIM_APP_URL,
-    note: "Gitea SIM app on this computer (20 SkyCommand simulator missions). Scored runs, FAIL / BLOCKED items, and .deb names are copied onto this hub and shared with other devices.",
+    note: "Gitea SIM app on this computer (SkyCommand simulator missions). Scored runs, FAIL / BLOCKED items, and .deb names are copied onto this hub and shared with other devices.",
   },
   {
     name: "Hardware locator",

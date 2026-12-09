@@ -18,7 +18,7 @@ import { SimLogDownloadButton } from "@/components/sim-log-download-button";
 import { formatDate } from "@/lib/format";
 import { isEmptyReporterDraft, summarizeReporter } from "@/lib/reporter-import";
 import { parseReporterExport, reporterStoreFromFile } from "@/lib/reporter-parse";
-import { caseById, droneById } from "@/lib/selectors";
+import { caseLabel, droneById } from "@/lib/selectors";
 import { simLogRelFromNotes } from "@/lib/sim-import";
 import { useHub } from "@/lib/store";
 import { EVIDENCE_KINDS, type EvidenceKind } from "@/lib/types";
@@ -291,14 +291,11 @@ export function ReportsBoard() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Unassigned</SelectItem>
-                  {state.runs.map((run) => {
-                    const testCase = caseById(state, run.testCaseId);
-                    return (
-                      <SelectItem key={run.id} value={run.id}>
-                        {testCase?.code} {formatDate(run.startedAt)}
-                      </SelectItem>
-                    );
-                  })}
+                  {state.runs.map((run) => (
+                    <SelectItem key={run.id} value={run.id}>
+                      {caseLabel(state, run.testCaseId)} {formatDate(run.startedAt)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </label>

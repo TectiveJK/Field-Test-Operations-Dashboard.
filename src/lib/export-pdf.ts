@@ -2,7 +2,7 @@ import { formatClock, formatDate, formatTime, todayIso } from "@/lib/format";
 import {
   activePlan,
   buildById,
-  caseById,
+  caseLabel,
   counts,
   dailySummary,
   droneById,
@@ -255,11 +255,10 @@ function todaySections(
       ? {
           heading: "Latest results (today)",
           records: runs.map((run) => {
-            const testCase = caseById(state, run.testCaseId);
             const drone = droneById(state, run.droneId);
             const build = buildById(state, run.buildId);
             return {
-              title: `${blank(testCase?.code)} ${blank(testCase?.name)}  ·  ${run.result}`,
+              title: `${caseLabel(state, run.testCaseId)}  ·  ${run.result}`,
               lines: [
                 `${blank(drone?.name)}  ·  ${run.environment}`,
                 build?.jenkins ? `Jenkins ${build.jenkins}` : blank(build?.label),
@@ -368,11 +367,10 @@ function testsSections(
       ? {
           heading: "Recorded runs",
           records: history.map((run) => {
-            const test = caseById(state, run.testCaseId);
             const drone = droneById(state, run.droneId);
             const build = buildById(state, run.buildId);
             return {
-              title: `${blank(test?.code)} ${blank(test?.name)}  ·  ${run.result}`,
+              title: `${caseLabel(state, run.testCaseId)}  ·  ${run.result}`,
               lines: [
                 when(run.startedAt),
                 `${blank(drone?.name)}  ·  ${run.environment}`,

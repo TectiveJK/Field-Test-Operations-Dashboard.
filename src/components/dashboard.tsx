@@ -22,7 +22,7 @@ import { EXISTING_APPS } from "@/lib/seed";
 import {
   activePlan,
   buildById,
-  caseById,
+  caseLabel,
   counts,
   dailySummary,
   droneById,
@@ -367,20 +367,21 @@ export function Dashboard() {
             ) : (
               <ul className="divide-y">
                 {runs.map((run) => {
-                  const testCase = caseById(state, run.testCaseId);
                   const drone = droneById(state, run.droneId);
                   const build = buildById(state, run.buildId);
                   return (
                     <li key={run.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center">
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium">
-                          {testCase?.code} {testCase?.name}
-                        </p>
+                        <p className="text-sm font-medium">{caseLabel(state, run.testCaseId)}</p>
                         <p className="truncate text-xs text-slate-600">
-                          {drone?.name}
-                          {build?.jenkins ? ` · Jenkins ${build.jenkins}` : build?.label ? ` · ${build.label}` : ""}
-                          {` · ${run.environment}`}
-                          {run.measurements ? ` · ${run.measurements}` : ""}
+                          {[
+                            drone?.name,
+                            build?.jenkins ? `Jenkins ${build.jenkins}` : build?.label,
+                            run.environment,
+                            run.measurements,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                       </div>
                       <StatusBadge value={run.result} />

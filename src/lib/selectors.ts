@@ -1,4 +1,5 @@
 import { todayIso } from "@/lib/format";
+import { humanizeMissionId, simCodeOf, simMissionName, SUITE } from "@/lib/sim-suite";
 import { isAirframe, type HubState, type NextAction, type PlanItem, type RunResult } from "@/lib/types";
 
 export function droneById(state: HubState, id: string | null) {
@@ -12,6 +13,15 @@ export function buildById(state: HubState, id: string | null) {
 export function caseById(state: HubState, id: string | null) {
   if (!id) return null;
   return state.testCases.find((testCase) => testCase.id === id) ?? null;
+}
+
+export function caseLabel(state: HubState, testCaseId: string | null) {
+  if (!testCaseId) return "SIM mission";
+  const testCase = caseById(state, testCaseId);
+  const index = SUITE.findIndex((item) => item.id === testCaseId);
+  const code = testCase?.code?.trim() || (index >= 0 ? simCodeOf(testCaseId) : "");
+  const name = testCase?.name?.trim() || simMissionName(testCaseId) || humanizeMissionId(testCaseId);
+  return [code, name].filter(Boolean).join(" ") || "SIM mission";
 }
 
 export function issueById(state: HubState, id: string) {
