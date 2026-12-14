@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml/badge.svg)](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/ci.yml)
 
-**Current version:** `0.2.55`
+**Current version:** `0.2.56`
 
 ## Open the app
 
 **[Open Field Test Operations Dashboard](https://tectivejk.github.io/Field-Test-Operations-Dashboard./)**
 
-That is the live GitHub Pages app (**0.2.55** after you publish). GitHub `main` and Origin are on the same commit after `git push github main`. Sign in with your **@tective.nl** Google Workspace account. Personal Gmail is refused. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.55`. Today and Reports ship **Last field report** as **UV Field 8 · 04 Dec 2026 · Lorenzo · 12 pass / 0 observations / 0 fail of 12 scored · overall Pass** (ReFly-007, Hive-004, GCS-004, AprilTag) from `Field Test Report _ 04th Dec 2026.docx`. An older reporter campaign already on the laptop or iPhone (19 Nov Unmanned Valley / Field 10) is replaced on load. A later field day still wins if you import a newer report. Last successful `.deb` names are the four Jenkins packages currently saved in that SIM app (`mission-planner_1.0.0+92a96e6-b100_amd64.deb`, `skycommand-db_1.0.0+0b42dc1-b4_amd64.deb`, `tective-simulator_0.1.0+92a96e6.b100_amd64.deb`, `web-ground-control_0.0.1-0b42dc1.deb`). **GNSS denied logs** sits after Deploy with the GNSS_Denied_Flight_Log.xlsx campaign (65 flights, 641 min). Import a field-test PDF or Word file to add GNSS-denied minutes and hours to that window and to replace Last field report on Today (the 4 Dec 2026 GNSS-denied precision landing report: 12 flights, 43.5 min on ReFly-007 at UV Field 8). **Networking** sits between GNSS denied logs and Reports with IBB, Skyfence and Agri tabs (the workbook sheets): each tab shows only that family’s ReFlies (name, Jetson IP, gimbal IP, Silvus IP), SkyHives and tracking antennas. Agri `refly-001` uses DoodleLabs in the Silvus column. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.55` Safari link under iPhone / iPad.
+That is the live GitHub Pages app (**0.2.56** after you publish). GitHub `main` and Origin are on the same commit after `git push github main`. Sign in with your **@tective.nl** Google Workspace account. Personal Gmail is refused. Use it in a desktop browser, or in **Safari** on iPhone / iPad (Share → Add to Home Screen). The header shows `v0.2.56`. Today and Reports ship **Last field report** as **UV Field 8 · 04 Dec 2026 · Lorenzo · 12 pass / 0 observations / 0 fail of 12 scored · overall Pass** (ReFly-007, Hive-004, GCS-004, AprilTag) from `Field Test Report _ 04th Dec 2026.docx`. An older reporter campaign already on the laptop or iPhone (19 Nov Unmanned Valley / Field 10) is replaced on load. A later field day still wins if you import a newer report. Last successful `.deb` names are the four Jenkins packages currently saved in that SIM app (`mission-planner_1.0.0+92a96e6-b100_amd64.deb`, `skycommand-db_1.0.0+0b42dc1-b4_amd64.deb`, `tective-simulator_0.1.0+92a96e6.b100_amd64.deb`, `web-ground-control_0.0.1-0b42dc1.deb`). **GNSS denied logs** sits after Deploy with the GNSS_Denied_Flight_Log.xlsx campaign (65 flights, 641 min). Import a field-test PDF or Word file to add GNSS-denied minutes and hours to that window and to replace Last field report on Today (the 4 Dec 2026 GNSS-denied precision landing report: 12 flights, 43.5 min on ReFly-007 at UV Field 8). **Networking** sits between GNSS denied logs and Reports with IBB, Skyfence and Agri tabs (the workbook sheets): each tab shows only that family’s ReFlies (name, Jetson IP, gimbal IP, Silvus IP), SkyHives and tracking antennas. Agri `refly-001` uses DoodleLabs in the Silvus column. A save of **Last successful artifacts** in SIM is copied onto Today and Tests together within a second while that app is running on this computer, then shared with the iPhone. **Reports** reads the Linux reporter Export Report PDF (the `23-Oct-2026.pdf` Chromium format) and Share text. A PDF you import stays on Today even if a smaller Share paste was stamped today. Every page has **Export PDF**; Reports writes all pages into one file. If the iPhone home-screen copy looks old, open the `?ftod=0.2.56` Safari link under iPhone / iPad.
 
 Daily command center for Tective field-test operations. Built for a Field Test Engineer / Operator working with **SkyCommand**, **SkyHive**, **PX4**, **QGroundControl** and **ReFly**.
 
@@ -31,7 +31,7 @@ It is a responsive web app for **iPhone**, **iPad** and **Linux**. After the fir
 
 ## Repositories
 
-The same codebase lives in two places. They are in sync at `0.2.55` after you publish. Publish later Origin commits with `git push github main`.
+The same codebase lives in two places. They are in sync at `0.2.56` after you publish. Publish later Origin commits with `git push github main`.
 
 | Copy | URL | Role |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ The operations dashboard is the home screen for the day, with the other modules 
 
 A failed simulator or field run can create an issue, keep the ULog against that drone and build, show on Today as an outstanding retest, and later be compared with the next Jenkins build.
 
-When SIM Flight Testing is running on this computer (`http://127.0.0.1:43147/`), every scored SIM mission (latest result per case across runs) is copied into Today Latest results, Issues, Tests and Reports. A short retest does not hide SIM-01–SIM-20. Saving **Last successful artifacts** updates Today and Tests on this hub within a second. This hub then publishes that snapshot to the shared list, so the iPhone receives it. The latest [Drone Flight Test Reporter](https://tectivejk.github.io/drone-flight-test-reporter/) campaign is copied when you open this hub on the laptop in the same browser as that app, and when you import a Share paste, Print PDF, or Word field test report on Reports or GNSS denied logs. The hub keeps its own copy, so **New Report** in the reporter app does not wipe Today. Last field report on Today and Reports is the **latest field day**. The shipped campaign is **UV Field 8 · 04 Dec 2026 · 12 pass · overall Pass** from the Word field test report. An older save already in the browser (19 Nov Unmanned Valley / Field 10) is replaced when you open `v0.2.55`.
+When SIM Flight Testing is running on this computer (`http://127.0.0.1:43147/`), every scored SIM mission (latest result per case across runs) is copied into Today Latest results, Issues, Tests and Reports. A short retest does not hide SIM-01–SIM-20. Saving **Last successful artifacts** updates Today and Tests on this hub within a second. This hub then publishes that snapshot to the shared list, so the iPhone receives it. The latest [Drone Flight Test Reporter](https://tectivejk.github.io/drone-flight-test-reporter/) campaign is copied when you open this hub on the laptop in the same browser as that app, and when you import a Share paste, Print PDF, or Word field test report on Reports or GNSS denied logs. The hub keeps its own copy, so **New Report** in the reporter app does not wipe Today. Last field report on Today and Reports is the **latest field day**. The shipped campaign is **UV Field 8 · 04 Dec 2026 · 12 pass · overall Pass** from the Word field test report. An older save already in the browser (19 Nov Unmanned Valley / Field 10) is replaced when you open `v0.2.56`.
 
 Hardware locations use the same Google Sheet the locator app writes. **Update location** on Fleet or Deploy, or **Add hardware** on Fleet, and the locator app shows it. Change a location in the locator and Fleet updates. On GitHub Pages they also share a same-origin cache, so the other tab updates immediately. **Out of service** is shown as grounded.
 
@@ -102,7 +102,7 @@ Every module uses the same objects. That is the foundation for adding more later
 - **Laptop and iPhone share one live copy** of hub ticks, issues, the latest field report, the last SIM run, and SIM `.deb` artifact names. Hardware locations already use the locator list. **Add flight** / **Add test** on Plan writes the Upcoming board, so that app sees it too. Leave SIM Flight Testing running on the laptop. A scored run or a **Last successful artifacts** save is copied onto this hub immediately, then the phone picks it up. After a reporter save, open this hub on the laptop, or import the Share text / Print PDF on Reports.
 - **Reset to source apps** reloads Reporter equipment and the latest field report, Hardware locator locations, the SIM catalog, the Upcoming flights board, and the last shared SIM FAIL / BLOCKED items. It does not invent a test day.
 - **Export PDF** on Today, Plan, Tests, Fleet, Issues, Deploy, GNSS denied logs and Networking writes that page. **Export PDF** on Reports writes all nine pages.
-- Header **weather** for the Delft site: condition, °C, wind m/s and gusts from Open-Meteo. Last reading is kept for offline.
+- Header **weather** for the Delft site: condition, °C, wind m/s and gusts from Open-Meteo. **More** opens the official KNMI forecast in a new tab. Last reading is kept for offline.
 
 ## Clone from GitHub
 
@@ -150,7 +150,7 @@ Put it in **GitHub**, as a repository secret. Not in a file in this repo, and no
 4. Value: the Client ID from Google
 5. **Add secret**
 
-Adding the secret does not publish by itself. Pages must build again (`git push github main`, or **Run workflow** on [pages.yml](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/pages.yml) after `0.2.55` is on GitHub `main`).
+Adding the secret does not publish by itself. Pages must build again (`git push github main`, or **Run workflow** on [pages.yml](https://github.com/TectiveJK/Field-Test-Operations-Dashboard./actions/workflows/pages.yml) after `0.2.56` is on GitHub `main`).
 
 The Pages files are still a public static site. This gate stops the browser UI for anyone who is not signed in as `@tective.nl`. It does not hide the built files on GitHub.
 
@@ -274,9 +274,9 @@ The iPhone home-screen app cannot read the local SIM Flight Testing server or Dr
 
 Safari keeps a home-screen copy of the app. After GitHub Actions is green, open this URL **in Safari** (not Chrome, and not the home-screen icon first):
 
-https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.55
+https://tectivejk.github.io/Field-Test-Operations-Dashboard./?ftod=0.2.56
 
-Pull down to refresh until the header shows `v0.2.55`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
+Pull down to refresh until the header shows `v0.2.56`. Then tap the menu (top left) → **Reset to source apps**. After that, open the **FTOD** home-screen icon. If it is still old:
 
 1. Swipe FTOD out of the app switcher, then open it again.
 2. Last resort: delete the home-screen icon and Add to Home Screen from Safari again.
@@ -311,7 +311,7 @@ src/components/hardware-dialog.tsx  Update location / Add hardware
 src/components/plan-dialog.tsx      Add / edit flights and tests on the Upcoming board
 src/components/test-history-dialog.tsx  Done flights and tests after their day has passed
 src/lib/sim-import.ts last SIM FAIL / BLOCKED run from the Gitea SIM app → issues, runs, reports, artifacts
-src/lib/weather.ts    Delft Open-Meteo reading (condition, °C, wind, gusts)
+src/lib/weather.ts    Delft Open-Meteo reading (condition, °C, wind, gusts); KNMI More link
 src/lib/seed.ts       hub snapshot built from those apps
 src/lib/store.tsx     local persistence
 src/lib/sso.ts        @tective.nl Google Workspace gate
@@ -331,6 +331,8 @@ npm run typecheck
 ```
 
 ## Status
+
+**0.2.56** Header weather has **More** next to the Delft reading; it opens the official KNMI forecast in a new tab. Header `v0.2.56`. Publish with `git pull origin main && git push github main`.
 
 **0.2.55** Latest results lists every scored SIM mission (latest result per case), not only the last three from a retest. A later 3-mission run still updates those cases and keeps SIM-01–SIM-20. Header `v0.2.55`. Publish with `git pull origin main && git push github main`.
 

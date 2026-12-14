@@ -11,6 +11,8 @@ import {
   CloudSun,
   Sun,
 } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   fetchWeather,
   formatMs,
@@ -18,8 +20,23 @@ import {
   readWeatherCache,
   weatherIconKind,
   weatherLine,
+  WEATHER_MORE_URL,
   type WeatherReading,
 } from "@/lib/weather";
+
+function MoreWeatherButton() {
+  return (
+    <a
+      href={WEATHER_MORE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="More weather on KNMI"
+      className={cn(buttonVariants({ variant: "outline", size: "xs" }), "bg-white")}
+    >
+      More
+    </a>
+  );
+}
 
 function ConditionIcon({ code }: { code: number }) {
   const kind = weatherIconKind(code);
@@ -85,28 +102,41 @@ export function WeatherWidget() {
   }, []);
 
   if (status === "loading" && !reading) {
-    return <p className="text-xs font-medium text-slate-600">Weather…</p>;
+    return (
+      <div className="flex items-center justify-end gap-2">
+        <p className="text-xs font-medium text-slate-600">Weather…</p>
+        <MoreWeatherButton />
+      </div>
+    );
   }
   if (!reading) {
-    return <p className="text-xs font-medium text-slate-600">Weather unavailable</p>;
+    return (
+      <div className="flex items-center justify-end gap-2">
+        <p className="text-xs font-medium text-slate-600">Weather unavailable</p>
+        <MoreWeatherButton />
+      </div>
+    );
   }
 
   const stale = status === "cached";
   return (
-    <div
-      className="leading-tight text-slate-900"
-      title={`${reading.place}${stale ? " · last reading" : ""} · ${weatherLine(reading)}`}
-    >
-      <p className="flex items-center justify-end gap-1.5 text-sm font-semibold sm:text-base">
-        <ConditionIcon code={reading.code} />
-        <span>{reading.condition}</span>
-        <span className="font-mono tabular-nums">{formatTemp(reading.temperatureC)}</span>
-      </p>
-      <p className="mt-0.5 font-mono text-xs font-medium text-slate-800 sm:text-sm">
-        wind {formatMs(reading.windMs)}
-        <span className="text-slate-500"> · </span>
-        gust {formatMs(reading.gustMs)}
-      </p>
+    <div className="flex items-start justify-end gap-2">
+      <div
+        className="leading-tight text-slate-900"
+        title={`${reading.place}${stale ? " · last reading" : ""} · ${weatherLine(reading)}`}
+      >
+        <p className="flex items-center justify-end gap-1.5 text-sm font-semibold sm:text-base">
+          <ConditionIcon code={reading.code} />
+          <span>{reading.condition}</span>
+          <span className="font-mono tabular-nums">{formatTemp(reading.temperatureC)}</span>
+        </p>
+        <p className="mt-0.5 font-mono text-xs font-medium text-slate-800 sm:text-sm">
+          wind {formatMs(reading.windMs)}
+          <span className="text-slate-500"> · </span>
+          gust {formatMs(reading.gustMs)}
+        </p>
+      </div>
+      <MoreWeatherButton />
     </div>
   );
 }
