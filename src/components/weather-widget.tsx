@@ -23,7 +23,7 @@ import {
 
 function ConditionIcon({ code }: { code: number }) {
   const kind = weatherIconKind(code);
-  const className = "size-5 shrink-0 text-slate-900 sm:size-6";
+  const className = "size-5 shrink-0 text-[var(--ops-navy)] sm:size-6";
   switch (kind) {
     case "sun":
       return <Sun className={className} />;
@@ -85,16 +85,16 @@ export function WeatherWidget() {
   }, []);
 
   if (status === "loading" && !reading) {
-    return <p className="text-xs font-medium text-slate-600">Weather…</p>;
+    return <p className="text-xs font-medium text-[var(--ops-navy)]/60">Weather…</p>;
   }
   if (!reading) {
-    return <p className="text-xs font-medium text-slate-600">Weather unavailable</p>;
+    return <p className="text-xs font-medium text-[var(--ops-navy)]/60">Weather unavailable</p>;
   }
 
   const stale = status === "cached";
   return (
     <div
-      className="leading-tight text-slate-900"
+      className="leading-tight text-[var(--ops-navy)]"
       title={`${reading.place}${stale ? " · last reading" : ""} · ${weatherLine(reading)}`}
     >
       <p className="flex items-center justify-end gap-1.5 text-sm font-semibold sm:text-base">
@@ -102,9 +102,9 @@ export function WeatherWidget() {
         <span>{reading.condition}</span>
         <span className="font-mono tabular-nums">{formatTemp(reading.temperatureC)}</span>
       </p>
-      <p className="mt-0.5 font-mono text-xs font-medium text-slate-800 sm:text-sm">
+      <p className="mt-0.5 font-mono text-xs font-medium text-[var(--ops-navy)]/80 sm:text-sm">
         wind {formatMs(reading.windMs)}
-        <span className="text-slate-500"> · </span>
+        <span className="text-[var(--ops-navy)]/45"> · </span>
         gust {formatMs(reading.gustMs)}
       </p>
     </div>

@@ -56,19 +56,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full bg-[var(--ops-canvas)]">
       <PwaRegister />
-      <aside className="hidden w-[15.5rem] shrink-0 flex-col border-r border-slate-300/80 bg-[#eef1f5] md:flex">
-        <div className="border-b border-slate-300/80 px-4 py-5">
+      <aside className="hidden w-[15.5rem] shrink-0 flex-col border-r border-white/10 bg-[var(--ops-navy)] text-white md:flex">
+        <div className="border-b border-white/10 px-4 py-5">
           <div className="flex items-start gap-3">
             <BrandMark />
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-slate-500">TECTIVE</p>
-              <h1 className="mt-1 text-base font-semibold leading-tight text-slate-900">
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[var(--ops-orange)]">TECTIVE</p>
+              <h1 className="mt-1 text-base font-semibold leading-tight text-white">
                 Field Test Operations
               </h1>
             </div>
           </div>
-          <p className="mt-2 text-xs text-slate-600">Daily hub · SkyCommand / PX4 / ReFly</p>
-          <p className="mt-1 font-mono text-[11px] text-slate-500">v{APP_VERSION}</p>
+          <p className="mt-2 text-xs text-white/70">Daily hub · SkyCommand / PX4 / ReFly</p>
+          <p className="mt-1 font-mono text-[11px] text-white/50">v{APP_VERSION}</p>
         </div>
         <nav className="flex flex-1 flex-col gap-1 p-3">
           {nav.map((item) => {
@@ -80,14 +80,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white/80",
-                  active && "bg-white text-slate-950 shadow-sm ring-1 ring-slate-200"
+                  "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
+                  active && "bg-[var(--ops-orange)] text-[var(--ops-navy)] shadow-sm hover:bg-[var(--ops-orange)] hover:text-[var(--ops-navy)]"
                 )}
               >
                 <Icon className="size-4" />
                 {item.label}
                 {item.href === "/issues" && open > 0 ? (
-                  <span className="ml-auto rounded-full bg-red-600/10 px-1.5 text-[11px] font-semibold text-red-800">
+                  <span
+                    className={cn(
+                      "ml-auto rounded-full px-1.5 text-[11px] font-semibold",
+                      active ? "bg-[var(--ops-navy)]/15 text-[var(--ops-navy)]" : "bg-[var(--ops-orange)]/20 text-[var(--ops-orange)]"
+                    )}
+                  >
                     {open}
                   </span>
                 ) : null}
@@ -95,10 +100,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="border-t border-slate-300/80 p-3">
+        <div className="border-t border-white/10 p-3">
           <Button
             variant="outline"
-            className="w-full justify-start bg-white"
+            className="w-full justify-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
             onClick={() => {
               reset();
               void forceAppUpdate();
@@ -112,7 +117,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
         <OfflineBanner />
-        <header className="sticky top-0 z-20 border-b border-slate-300/80 bg-[#f3f4f6]/95 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-[var(--ops-navy)]/15 bg-white/95 backdrop-blur">
           <div className="flex flex-wrap items-center gap-3 px-3 py-3 sm:px-5">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger
@@ -123,25 +128,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Menu />
                 <span className="sr-only">Open menu</span>
               </SheetTrigger>
-              <SheetContent side="left" className="w-72 bg-[#eef1f5]">
+              <SheetContent
+                side="left"
+                className="w-72 border-white/10 bg-[var(--ops-navy)] text-white [&_[data-slot=sheet-close]]:text-white"
+              >
                 <SheetHeader>
                   <div className="flex items-center gap-3">
                     <BrandMark className="size-9" />
                     <div className="min-w-0">
-                      <SheetTitle>TECTIVE</SheetTitle>
-                      <SheetDescription>Field Test Operations</SheetDescription>
+                      <SheetTitle className="text-[var(--ops-orange)]">TECTIVE</SheetTitle>
+                      <SheetDescription className="text-white/70">Field Test Operations</SheetDescription>
                     </div>
                   </div>
                 </SheetHeader>
                 <nav className="flex flex-col gap-1 px-3">
                   {nav.map((item) => {
                     const Icon = item.icon;
+                    const active =
+                      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setMenuOpen(false)}
-                        className="flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-white"
+                        className={cn(
+                          "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
+                          active && "bg-[var(--ops-orange)] text-[var(--ops-navy)] hover:bg-[var(--ops-orange)] hover:text-[var(--ops-navy)]"
+                        )}
                       >
                         <Icon className="size-4" />
                         {item.label}
@@ -150,10 +163,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   })}
                 </nav>
                 <div className="px-3 pt-3">
-                  <p className="mb-2 font-mono text-[11px] text-slate-500">v{APP_VERSION}</p>
+                  <p className="mb-2 font-mono text-[11px] text-white/50">v{APP_VERSION}</p>
                   <Button
                     variant="outline"
-                    className="w-full justify-start bg-white"
+                    className="w-full justify-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
                     onClick={() => {
                       setMenuOpen(false);
                       reset();
@@ -169,19 +182,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-semibold text-slate-900">{state.site}</p>
+                <p className="truncate text-sm font-semibold text-[var(--ops-navy)]">{state.site}</p>
                 <StatusBadge value={state.decision} />
               </div>
-              <p className="truncate text-xs text-slate-600">
+              <p className="truncate text-xs text-[var(--ops-navy)]/70">
                 {[state.operator, state.builds.at(-1)?.label, state.weather].filter(Boolean).join(" · ")}
               </p>
             </div>
-            <div className="order-last w-full border-t border-slate-300/80 pt-2 text-right sm:order-none sm:w-auto sm:border-0 sm:pt-0">
-              <p className="font-mono text-[11px] font-medium text-slate-900 sm:text-sm">
+            <div className="order-last w-full border-t border-[var(--ops-navy)]/15 pt-2 text-right sm:order-none sm:w-auto sm:border-0 sm:pt-0">
+              <p className="font-mono text-[11px] font-medium text-[var(--ops-navy)] sm:text-sm">
                 {now ? formatClock(now) : "—"}
               </p>
               <WeatherWidget />
-              <p className="font-mono text-[11px] text-slate-500">v{APP_VERSION}</p>
+              <p className="font-mono text-[11px] text-[var(--ops-navy)]/55">v{APP_VERSION}</p>
             </div>
             <LogIssueDialog />
           </div>
@@ -189,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className="flex-1 px-3 py-4 sm:px-5">{children}</main>
 
-        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-slate-300 bg-[#f3f4f6] md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-white/10 bg-[var(--ops-navy)] md:hidden">
           {nav.slice(0, 5).map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -199,8 +212,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-600",
-                  active && "text-blue-700"
+                  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-white/70",
+                  active && "text-[var(--ops-orange)]"
                 )}
               >
                 <Icon className="size-4" />
