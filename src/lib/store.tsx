@@ -34,7 +34,10 @@ import {
   asReporterStore,
   cacheReporterStore,
   isEmptyReporterDraft,
+  persistReporterLock,
+  persistReporterStore,
   preferReporter,
+  readReporterLock,
   readReporterStore,
   reporterKey,
   REPORTER_CACHE_KEY,
@@ -61,6 +64,16 @@ import {
   withSimAppArtifacts,
   type SimStore,
 } from "@/lib/sim-import";
+import {
+  cacheGnssImports,
+  flightKey,
+  GNSS_IMPORTS_KEY,
+  liveGnssFlights,
+  mergeGnssFlights,
+  readGnssImports,
+  slimGnssImports,
+  type GnssFlight,
+} from "@/lib/gnss-log";
 import {
   addUpcomingEntry,
   fetchUpcomingEntries,
@@ -133,6 +146,8 @@ type StoreApi = {
   savePlanEntry: (input: UpcomingInput & { id?: string }) => Promise<void>;
   removePlanEntry: (id: string) => Promise<void>;
   importReporter: (store: ReporterStore) => void;
+  importGnssFlights: (rows: GnssFlight[]) => GnssFlight[];
+  gnssFlights: GnssFlight[];
   reset: () => void;
 };
 
@@ -142,6 +157,7 @@ type StoreView = {
   state: HubState;
   lastSim: SimStore | null;
   lastReporter: ReporterStore | null;
+  gnssFlights: GnssFlight[];
 };
 
 const META_KEY = "tective-ftod-sync-meta-v1";
@@ -150,6 +166,7 @@ let memory: HubState = seedState;
 let clientAttached = false;
 let lastSim: SimStore | null = null;
 let lastReporter: ReporterStore | null = SNAPSHOT_REPORTER;
+let gnssImports: GnssFlight[] = [];
 let reporterLockedKey = "";
 let simLockedKey = "";
 let simApplySeq = 0;
@@ -157,7 +174,12 @@ let localUpdatedAt = "";
 let publishTimer: number | null = null;
 let refreshing = false;
 let pullingSim = false;
-const serverView: StoreView = { state: seedState, lastSim: null, lastReporter: SNAPSHOT_REPORTER };
+const serverView: StoreView = {
+  state: seedState,
+  lastSim: null,
+  lastReporter: SNAPSHOT_REPORTER,
+  gnssFlights: liveGnssFlights(),
+};
 let view: StoreView = serverView;
 
 function skipHubPublish() {
@@ -185,13 +207,17 @@ function liveSim(local: SimStore | null, remote: SimStore | null) {
 
 function lockReporter(store: ReporterStore) {
   const next = slimReporterStore(store) ?? store;
-  cacheReporterStore(next);
+  persistReporterStore(next);
   lastReporter = next;
   reporterLockedKey = reporterKey(next);
+  persistReporterLock(reporterLockedKey);
 }
 
 function unlockReporterIfPublished(remote: ReporterStore | null) {
-  if (reporterLockedKey && reporterKey(remote) === reporterLockedKey) reporterLockedKey = "";
+  if (reporterLockedKey && reporterKey(remote) === reporterLockedKey) {
+    reporterLockedKey = "";
+    persistReporterLock("");
+  }
 }
 
 function liveReporter(local: ReporterStore | null, remote: ReporterStore | null) {
@@ -202,7 +228,7 @@ function liveReporter(local: ReporterStore | null, remote: ReporterStore | null)
 }
 
 function emit() {
-  view = { state: memory, lastSim, lastReporter };
+  view = { state: memory, lastSim, lastReporter, gnssFlights: liveGnssFlights(gnssImports) };
   for (const listener of listeners) listener();
 }
 
@@ -241,6 +267,13 @@ function subscribe(listener: () => void) {
     readMeta();
     lastSim = preferSim(readSimStore(), readCachedSimStore());
     lastReporter = preferReporter(readReporterStore(), null);
+    persistReporterStore(lastReporter);
+    reporterLockedKey = readReporterLock();
+    if (reporterLockedKey && reporterKey(lastReporter) !== reporterLockedKey) {
+      reporterLockedKey = "";
+      persistReporterLock("");
+    }
+    gnssImports = readGnssImports();
     const persisted = applyReporterDraft(applySimLastRun(readPersisted(), lastSim), lastReporter);
     const shared = readSharedHardware();
     const live = shared?.items.length
@@ -276,6 +309,7 @@ function attachLiveRefresh() {
       event.key === SIM_CACHE_KEY ||
       event.key === REPORTER_STORE_KEY ||
       event.key === REPORTER_CACHE_KEY ||
+      event.key === GNSS_IMPORTS_KEY ||
       event.key === STORAGE_KEY
     ) {
       void pullLiveSim();
@@ -291,7 +325,7 @@ function attachLiveRefresh() {
     reporterChannel.addEventListener("message", (event) => {
       const store = asReporterStore(event.data);
       if (!store || isEmptyReporterDraft(store)) return;
-      lockReporter(store);
+      lockReporter(preferReporter(store, lastReporter));
       write((current) => applyReporterDraft(current, lastReporter));
     });
   } catch {
@@ -405,6 +439,8 @@ async function refreshAll() {
     cacheSimStore(chosenSim);
     lastSim = chosenSim;
     lastReporter = chosenReporter;
+    gnssImports = slimGnssImports(mergeGnssFlights(gnssImports, remote?.gnss ?? []));
+    cacheGnssImports(gnssImports);
     const remoteHubNewer = Boolean(remote?.updatedAt && remote.updatedAt > (localUpdatedAt || ""));
     write((current) => {
       let next = current;
@@ -425,7 +461,9 @@ async function refreshAll() {
     const simNeedsPublish = Boolean(simLockedKey && artifactKey(remote?.sim ?? null) !== simLockedKey);
     if (
       !skipHubPublish() &&
-      (lockedNeedsPublish || simNeedsPublish || shouldPublish(localUpdatedAt, chosenSim, remote, chosenReporter))
+      (lockedNeedsPublish ||
+        simNeedsPublish ||
+        shouldPublish(localUpdatedAt, chosenSim, remote, chosenReporter, gnssImports))
     ) {
       schedulePublish(remote);
     }
@@ -458,16 +496,22 @@ async function pushShared(knownRemote?: HubSyncPayload | null) {
     cacheSimStore(sim);
     lastSim = sim;
     lastReporter = reporter;
+    gnssImports = slimGnssImports(mergeGnssFlights(gnssImports, remote?.gnss ?? []));
+    cacheGnssImports(gnssImports);
     const lockedNeedsPublish = Boolean(
       reporterLockedKey && reporterKey(remote?.reporter ?? null) !== reporterLockedKey
     );
     const simNeedsPublish = Boolean(simLockedKey && artifactKey(remote?.sim ?? null) !== simLockedKey);
-    if (!lockedNeedsPublish && !simNeedsPublish && !shouldPublish(localUpdatedAt, deviceSim, remote, deviceReporter)) {
+    if (
+      !lockedNeedsPublish &&
+      !simNeedsPublish &&
+      !shouldPublish(localUpdatedAt, deviceSim, remote, deviceReporter, gnssImports)
+    ) {
       return;
     }
     const updatedAt = localUpdatedAt || new Date().toISOString();
     localUpdatedAt = updatedAt;
-    await publishHubSync(snapshotForSync(memory, sim, reporter, updatedAt));
+    await publishHubSync(snapshotForSync(memory, sim, reporter, updatedAt, gnssImports));
     persist(memory);
   } catch {
     // Stay on the device copy when the shared board is unreachable.
@@ -496,6 +540,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const ready = state !== seedState || clientAttached;
   const sim = snapshot.lastSim;
   const reporter = snapshot.lastReporter;
+  const gnssFlights = snapshot.gnssFlights;
 
   const setDecision = useCallback((decision: GoDecision, reason: string) => {
     write((current) => ({ ...current, decision, decisionReason: reason }));
@@ -714,10 +759,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     write((current) => applyReporterDraft(current, lastReporter));
   }, []);
 
+  const importGnssFlights = useCallback((rows: GnssFlight[]) => {
+    const before = new Set(liveGnssFlights(gnssImports).map(flightKey));
+    const added = slimGnssImports(rows).filter((item) => !before.has(flightKey(item)));
+    if (!added.length) return [];
+    gnssImports = slimGnssImports(mergeGnssFlights(gnssImports, added));
+    cacheGnssImports(gnssImports);
+    emit();
+    schedulePublish();
+    return added;
+  }, []);
+
   const reset = useCallback(() => {
     localUpdatedAt = "";
     lastSim = preferSim(readSimStore(), readCachedSimStore());
     lastReporter = preferReporter(readReporterStore(), null);
+    persistReporterStore(lastReporter);
+    gnssImports = [];
+    cacheGnssImports([]);
     memory = applyHardware(
       applyReporterDraft(applySimLastRun(cloneSeed(), lastSim), lastReporter),
       starterHardware()
@@ -733,6 +792,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state,
       lastSim: sim,
       lastReporter: reporter,
+      gnssFlights,
       setDecision,
       setPlanStatus,
       setRunResult,
@@ -747,6 +807,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       savePlanEntry,
       removePlanEntry,
       importReporter,
+      importGnssFlights,
       reset,
     }),
     [
@@ -754,6 +815,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state,
       sim,
       reporter,
+      gnssFlights,
       setDecision,
       setPlanStatus,
       setRunResult,
@@ -768,6 +830,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       savePlanEntry,
       removePlanEntry,
       importReporter,
+      importGnssFlights,
       reset,
     ]
   );

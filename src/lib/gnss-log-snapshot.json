@@ -1,0 +1,648 @@
+{
+  "source": "GNSS_Denied_Flight_Log.xlsx",
+  "caveat": "Counts are minimum report-supported team flights involving GNSS denial; individual pilot attribution not consistently stated. Blank duration is unknown, not zero. No elapsed time between tests used.",
+  "flights": [
+    {
+      "id": "xlsx-1",
+      "date": "2026-09-24",
+      "drone": "ReFly-007",
+      "time": "11:32",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS test per planning table",
+      "source": "Test Report _ 24th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-2",
+      "date": "2026-09-24",
+      "drone": "ReFly-007",
+      "time": "11:55",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS test per planning table",
+      "source": "Test Report _ 24th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-3",
+      "date": "2026-09-24",
+      "drone": "ReFly-007",
+      "time": "15:30",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS test per planning table",
+      "source": "Test Report _ 24th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-4",
+      "date": "2026-09-24",
+      "drone": "ReFly-007",
+      "time": "16:05",
+      "flights": 1,
+      "minutes": 9.0,
+      "notes": "GNSS test per planning table",
+      "source": "Test Report _ 24th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-5",
+      "date": "2026-09-24",
+      "drone": "ReFly-032",
+      "time": "14:30",
+      "flights": 1,
+      "minutes": 7.0,
+      "notes": "GNSS test per planning table; airborne crash",
+      "source": "Test Report _ 24th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-6",
+      "date": "2026-09-29",
+      "drone": "ReFly-032",
+      "time": "11:00",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 29th Sep 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-7",
+      "date": "2026-09-29",
+      "drone": "ReFly-032",
+      "time": "15:30",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 29th Sep 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-8",
+      "date": "2026-09-30",
+      "drone": "ReFly-007",
+      "time": "12:38",
+      "flights": 1,
+      "minutes": 11.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-9",
+      "date": "2026-09-30",
+      "drone": "ReFly-007",
+      "time": "12:48",
+      "flights": 1,
+      "minutes": 9.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-10",
+      "date": "2026-09-30",
+      "drone": "ReFly-007",
+      "time": "12:57",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-11",
+      "date": "2026-09-30",
+      "drone": "ReFly-007",
+      "time": "15:30",
+      "flights": 1,
+      "minutes": 9.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-12",
+      "date": "2026-09-30",
+      "drone": "ReFly-007",
+      "time": "15:40",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-13",
+      "date": "2026-09-30",
+      "drone": "ReFly-007",
+      "time": "15:55",
+      "flights": 1,
+      "minutes": 13.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-14",
+      "date": "2026-09-30",
+      "drone": "ReFly-032",
+      "time": "16:17",
+      "flights": 1,
+      "minutes": 12.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-15",
+      "date": "2026-09-30",
+      "drone": "ReFly-032",
+      "time": "16:35",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "Approx. 10 minutes; entire mission GNSS-denied",
+      "source": "Test Report _ 30th Sep.2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-16",
+      "date": "2026-10-01",
+      "drone": "ReFly-032",
+      "time": "14:45",
+      "flights": 1,
+      "minutes": 9.0,
+      "notes": "Mixed GPS/GNSS Denied",
+      "source": "Test Report _ 1st Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-17",
+      "date": "2026-10-01",
+      "drone": "ReFly-032",
+      "time": "15:10",
+      "flights": 1,
+      "minutes": 11.0,
+      "notes": "Mixed GPS/GNSS Denied",
+      "source": "Test Report _ 1st Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-18",
+      "date": "2026-10-01",
+      "drone": "ReFly-032",
+      "time": "Between 15:10 and 16:00",
+      "flights": 1,
+      "minutes": 12.0,
+      "notes": "Mixed GPS/GNSS Denied",
+      "source": "Test Report _ 1st Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-19",
+      "date": "2026-10-01",
+      "drone": "ReFly-032",
+      "time": "16:00",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "Mixed GPS/GNSS Denied",
+      "source": "Test Report _ 1st Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-20",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "11:35",
+      "flights": 1,
+      "minutes": 7.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-21",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "12:18",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-22",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "12:40",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-23",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "13:00",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-24",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "13:10",
+      "flights": 1,
+      "minutes": 6.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-25",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "13:17",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-26",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "15:05",
+      "flights": 1,
+      "minutes": 12.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-27",
+      "date": "2026-10-07",
+      "drone": "ReFly-031",
+      "time": "16:17",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 7th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-28",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "10:50",
+      "flights": 2,
+      "minutes": 20.0,
+      "notes": "Two flights",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-29",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "11:35",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-30",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "11:55",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-31",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "12:10",
+      "flights": 1,
+      "minutes": 12.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-32",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "12:30",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-33",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "13:42",
+      "flights": 1,
+      "minutes": 6.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-34",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "13:50",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-35",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "14:05",
+      "flights": 1,
+      "minutes": 12.0,
+      "notes": "Two attempts in same airborne flight",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-36",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "14:15",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-37",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "14:25",
+      "flights": 1,
+      "minutes": 6.0,
+      "notes": "Four attempts; at least one flight, separate takeoffs unclear",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-38",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "14:33",
+      "flights": 1,
+      "minutes": 6.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-39",
+      "date": "2026-10-08",
+      "drone": "ReFly-031",
+      "time": "14:40",
+      "flights": 2,
+      "minutes": 30.0,
+      "notes": "Two separate landings",
+      "source": "Test Report _ 8th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-40",
+      "date": "2026-10-09",
+      "drone": "ReFly-031",
+      "time": "11:30",
+      "flights": 1,
+      "minutes": 9.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 9th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-41",
+      "date": "2026-10-09",
+      "drone": "ReFly-031",
+      "time": "11:55",
+      "flights": 1,
+      "minutes": 4.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 9th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-42",
+      "date": "2026-10-09",
+      "drone": "ReFly-031",
+      "time": "13:00",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 9th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-43",
+      "date": "2026-10-09",
+      "drone": "ReFly-031",
+      "time": "13:20",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 9th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-44",
+      "date": "2026-10-09",
+      "drone": "ReFly-031",
+      "time": "15:06",
+      "flights": 1,
+      "minutes": 13.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 9th Oct 2026 Field Testing.docx"
+    },
+    {
+      "id": "xlsx-45",
+      "date": "2026-10-19",
+      "drone": "Unspecified",
+      "time": "13:10",
+      "flights": 1,
+      "minutes": 6.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 19th Oct 2026 Field Testing(1).docx"
+    },
+    {
+      "id": "xlsx-46",
+      "date": "2026-10-19",
+      "drone": "Unspecified",
+      "time": "13:22",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 19th Oct 2026 Field Testing(1).docx"
+    },
+    {
+      "id": "xlsx-47",
+      "date": "2026-10-19",
+      "drone": "Unspecified",
+      "time": "15:13",
+      "flights": 2,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 19th Oct 2026 Field Testing(1).docx"
+    },
+    {
+      "id": "xlsx-48",
+      "date": "2026-10-19",
+      "drone": "Unspecified",
+      "time": "15:50",
+      "flights": 1,
+      "minutes": 7.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 19th Oct 2026 Field Testing(1).docx"
+    },
+    {
+      "id": "xlsx-49",
+      "date": "2026-10-19",
+      "drone": "Unspecified",
+      "time": "16:00",
+      "flights": 1,
+      "minutes": 2.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 19th Oct 2026 Field Testing(1).docx"
+    },
+    {
+      "id": "xlsx-50",
+      "date": "2026-10-19",
+      "drone": "Unspecified",
+      "time": "16:03",
+      "flights": 1,
+      "minutes": 6.0,
+      "notes": "GNSS involvement",
+      "source": "Test Report _ 19th Oct 2026 Field Testing(1).docx"
+    },
+    {
+      "id": "xlsx-51",
+      "date": "2026-10-19",
+      "drone": "Unspecified",
+      "time": "16:10",
+      "flights": 3,
+      "minutes": 30.0,
+      "notes": "Three additional flights",
+      "source": "Test Report _ 19th Oct 2026 Field Testing(1).docx"
+    },
+    {
+      "id": "xlsx-52",
+      "date": "2026-10-23",
+      "drone": "ReFly-031",
+      "time": "14:30",
+      "flights": 1,
+      "minutes": 1.0,
+      "notes": "GNSS landing confirmed; 1 min total flight, GNSS portion unknown",
+      "source": "23-Oct-2026.pdf"
+    },
+    {
+      "id": "xlsx-53",
+      "date": "2026-11-04",
+      "drone": "ReFly-031",
+      "time": "11:35",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS mission; duration unknown",
+      "source": "Test Report _ 4th Nov 2026.docx"
+    },
+    {
+      "id": "xlsx-54",
+      "date": "2026-11-04",
+      "drone": "ReFly-031",
+      "time": "11:58",
+      "flights": 1,
+      "minutes": 12.0,
+      "notes": "GNSS mission; duration unknown",
+      "source": "Test Report _ 4th Nov 2026.docx"
+    },
+    {
+      "id": "xlsx-55",
+      "date": "2026-11-04",
+      "drone": "ReFly-031",
+      "time": "12:38",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS mission; duration unknown",
+      "source": "Test Report _ 4th Nov 2026.docx"
+    },
+    {
+      "id": "xlsx-56",
+      "date": "2026-11-04",
+      "drone": "ReFly-031",
+      "time": "12:47",
+      "flights": 1,
+      "minutes": 12.0,
+      "notes": "GNSS mission; duration unknown",
+      "source": "Test Report _ 4th Nov 2026.docx"
+    },
+    {
+      "id": "xlsx-57",
+      "date": "2026-11-19",
+      "drone": "ReFly-031",
+      "time": "13:10",
+      "flights": 1,
+      "minutes": 8.0,
+      "notes": "GNSS involvement",
+      "source": "Field Test Report _ 19th Nov 2026.docx"
+    },
+    {
+      "id": "xlsx-58",
+      "date": "2026-11-19",
+      "drone": "ReFly-031",
+      "time": "13:20",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS involvement",
+      "source": "Field Test Report _ 19th Nov 2026.docx"
+    },
+    {
+      "id": "xlsx-59",
+      "date": "2026-11-19",
+      "drone": "ReFly-031",
+      "time": "13:35",
+      "flights": 1,
+      "minutes": 15.0,
+      "notes": "GNSS involvement",
+      "source": "Field Test Report _ 19th Nov 2026.docx"
+    },
+    {
+      "id": "xlsx-60",
+      "date": "2026-11-26",
+      "drone": "ReFly-031",
+      "time": "14:00",
+      "flights": 1,
+      "minutes": 10.0,
+      "notes": "GNSS involvement",
+      "source": "Field Test Report _ 26th Nov 2026.docx"
+    }
+  ],
+  "exclusions": [
+    {
+      "date": "02 Oct",
+      "decision": "Results repeat 01 Oct verbatim, including times and drones. Excluded pending confirmation that these were distinct flights."
+    },
+    {
+      "date": "05 Oct",
+      "decision": "DOCX and integration PDF reviewed; no explicit GNSS-denied flights identified."
+    },
+    {
+      "date": "09 Oct",
+      "decision": "Three early missions switched to GPS but initial mode not explicitly stated; later 13:45 and 15:45 missions also unspecified. Excluded."
+    },
+    {
+      "date": "19 Oct",
+      "decision": "Drone not specified in flight narrative; equipment lists 032 and 007. 14:25 mode not explicit; excluded."
+    },
+    {
+      "date": "23 Oct",
+      "decision": "Flight 1 and 2 descriptions say GPS despite GNSS metadata. Flights 4 and 5 have GNSS metadata but narrative does not specify mode; excluded pending confirmation (4 flights, 5 min total). Flight 3 total duration 1 min, denied segment unknown."
+    },
+    {
+      "date": "29 Oct",
+      "decision": "GNSS precision landing inconclusive; GPS may still have been available. Excluded."
+    },
+    {
+      "date": "19 Nov",
+      "decision": "76 minutes of manual flight not identified as GNSS-denied; excluded."
+    },
+    {
+      "date": "04 Nov",
+      "decision": "ZIP report reviewed; video clips not used as flight duration evidence."
+    },
+    {
+      "date": "30 Sep",
+      "decision": "Flights 1 and 5 described as GPS in results despite planning table; excluded."
+    },
+    {
+      "date": "08 Oct",
+      "decision": "Four attempts at 14:25 counted as minimum one flight; could be four. Repeated mode transitions not separate flights."
+    }
+  ]
+}

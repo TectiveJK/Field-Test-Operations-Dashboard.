@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -11,10 +11,15 @@ import {
   Cpu,
   FileText,
   LayoutGrid,
+  LogOut,
   Menu,
+  Network,
   RotateCcw,
+  Satellite,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { useSso } from "@/components/sso-gate";
+import { ALLOWED_EMAIL_DOMAIN } from "@/lib/sso";
 import { LogIssueDialog } from "@/components/log-issue-dialog";
 import { OfflineBanner } from "@/components/offline-banner";
 import { WeatherWidget } from "@/components/weather-widget";
@@ -43,12 +48,36 @@ const nav = [
   { href: "/fleet", label: "Fleet", icon: Cpu },
   { href: "/issues", label: "Issues", icon: AlertTriangle },
   { href: "/deploy", label: "Deploy", icon: ClipboardCheck },
+  { href: "/gnss-denied-logs", label: "GNSS denied logs", icon: Satellite },
+  { href: "/networking", label: "Networking", icon: Network },
   { href: "/reports", label: "Reports", icon: FileText },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<AppShellView query="">{children}</AppShellView>}>
+      <AppShellWithSearch>{children}</AppShellWithSearch>
+    </Suspense>
+  );
+}
+
+function AppShellWithSearch({ children }: { children: React.ReactNode }) {
+  const search = useSearchParams();
+  const query = search.toString();
+  return <AppShellView query={query ? `?${query}` : ""}>{children}</AppShellView>;
+}
+
+function AppShellView({
+  children,
+  query,
+}: {
+  children: React.ReactNode;
+  query: string;
+}) {
   const pathname = usePathname();
+  const hrefOf = (path: string) => `${path}${query}`;
   const { state, reset } = useHub();
+  const { session, signOut } = useSso();
   const now = useNow();
   const [menuOpen, setMenuOpen] = useState(false);
   const open = openIssues(state).length;
@@ -78,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={hrefOf(item.href)}
                 className={cn(
                   "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
                   active && "bg-[var(--ops-orange)] text-[var(--ops-navy)] shadow-sm hover:bg-[var(--ops-orange)] hover:text-[var(--ops-navy)]"
@@ -101,6 +130,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="border-t border-white/10 p-3">
+          <p className="mb-2 truncate font-mono text-[11px] text-white/50" title={session.email}>
+            {session.email}
+          </p>
           <Button
             variant="outline"
             className="w-full justify-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
@@ -112,11 +144,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <RotateCcw data-icon="inline-start" />
             Reset to source apps
           </Button>
+          <Button
+            variant="outline"
+            className="mt-2 w-full justify-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            onClick={signOut}
+          >
+            <LogOut data-icon="inline-start" />
+            Sign out
+          </Button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col pb-16 md:pb-0">
         <OfflineBanner />
+        {session.source === "local-preview" ? (
+          <p className="border-b border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 sm:px-5">
+            Local preview on this computer — not company SSO. Live Pages requires @{ALLOWED_EMAIL_DOMAIN}.
+          </p>
+        ) : null}
         <header className="sticky top-0 z-20 border-b border-[var(--ops-navy)]/15 bg-white/95 backdrop-blur">
           <div className="flex flex-wrap items-center gap-3 px-3 py-3 sm:px-5">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -149,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     return (
                       <Link
                         key={item.href}
-                        href={item.href}
+                        href={hrefOf(item.href)}
                         onClick={() => setMenuOpen(false)}
                         className={cn(
                           "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
@@ -163,6 +208,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   })}
                 </nav>
                 <div className="px-3 pt-3">
+                  <p className="mb-1 truncate font-mono text-[11px] text-white/50" title={session.email}>
+                    {session.email}
+                  </p>
                   <p className="mb-2 font-mono text-[11px] text-white/50">v{APP_VERSION}</p>
                   <Button
                     variant="outline"
@@ -175,6 +223,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   >
                     <RotateCcw data-icon="inline-start" />
                     Reset to source apps
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="mt-2 w-full justify-start border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      signOut();
+                    }}
+                  >
+                    <LogOut data-icon="inline-start" />
+                    Sign out
                   </Button>
                 </div>
               </SheetContent>
@@ -210,7 +269,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={hrefOf(item.href)}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-white/70",
                   active && "text-[var(--ops-orange)]"

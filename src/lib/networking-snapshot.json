@@ -1,0 +1,907 @@
+{
+  "source": "Networking_Convention_Overview.xlsx",
+  "sheets": [
+    "IBB",
+    "Skyfence",
+    "Agri"
+  ],
+  "reflies": [
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-001",
+      "jetson": "10.0.5.1",
+      "gimbal": "10.0.5.3",
+      "silvus": "10.0.5.4",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-002",
+      "jetson": "10.0.5.6",
+      "gimbal": "10.0.5.8",
+      "silvus": "10.0.5.9",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-003",
+      "jetson": "10.0.5.11",
+      "gimbal": "10.0.5.13",
+      "silvus": "10.0.5.14",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-004",
+      "jetson": "10.0.5.16",
+      "gimbal": "10.0.5.18",
+      "silvus": "10.0.5.19",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-005",
+      "jetson": "10.0.5.21",
+      "gimbal": "10.0.5.23",
+      "silvus": "10.0.5.24",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-006",
+      "jetson": "10.0.5.26",
+      "gimbal": "10.0.5.28",
+      "silvus": "10.0.5.29",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-007",
+      "jetson": "10.0.5.31",
+      "gimbal": "10.0.5.33",
+      "silvus": "10.0.5.34",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-008",
+      "jetson": "10.0.5.36",
+      "gimbal": "10.0.5.38",
+      "silvus": "10.0.5.39",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-009",
+      "jetson": "10.0.5.41",
+      "gimbal": "10.0.5.43",
+      "silvus": "10.0.5.44",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-010",
+      "jetson": "10.0.5.46",
+      "gimbal": "10.0.5.48",
+      "silvus": "10.0.5.49",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-011",
+      "jetson": "10.0.5.51",
+      "gimbal": "10.0.5.53",
+      "silvus": "10.0.5.54",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-012",
+      "jetson": "10.0.5.56",
+      "gimbal": "10.0.5.58",
+      "silvus": "10.0.5.59",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-013",
+      "jetson": "10.0.5.61",
+      "gimbal": "10.0.5.63",
+      "silvus": "10.0.5.64",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-014",
+      "jetson": "10.0.5.66",
+      "gimbal": "10.0.5.68",
+      "silvus": "10.0.5.69",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-015",
+      "jetson": "10.0.5.71",
+      "gimbal": "10.0.5.73",
+      "silvus": "10.0.5.74",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-016",
+      "jetson": "10.0.5.76",
+      "gimbal": "10.0.5.78",
+      "silvus": "10.0.5.79",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-017",
+      "jetson": "10.0.5.81",
+      "gimbal": "10.0.5.83",
+      "silvus": "10.0.5.84",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-018",
+      "jetson": "10.0.5.86",
+      "gimbal": "10.0.5.88",
+      "silvus": "10.0.5.89",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-019",
+      "jetson": "10.0.5.91",
+      "gimbal": "10.0.5.93",
+      "silvus": "10.0.5.94",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-020",
+      "jetson": "10.0.5.96",
+      "gimbal": "10.0.5.98",
+      "silvus": "10.0.5.99",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-021",
+      "jetson": "10.0.5.101",
+      "gimbal": "10.0.5.103",
+      "silvus": "10.0.5.104",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-022",
+      "jetson": "10.0.5.106",
+      "gimbal": "10.0.5.108",
+      "silvus": "10.0.5.109",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-023",
+      "jetson": "10.0.5.111",
+      "gimbal": "10.0.5.113",
+      "silvus": "10.0.5.114",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-024",
+      "jetson": "10.0.5.116",
+      "gimbal": "10.0.5.118",
+      "silvus": "10.0.5.119",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-025",
+      "jetson": "10.0.5.121",
+      "gimbal": "10.0.5.123",
+      "silvus": "10.0.5.124",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-026",
+      "jetson": "10.0.5.126",
+      "gimbal": "10.0.5.128",
+      "silvus": "10.0.5.129",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-027",
+      "jetson": "10.0.5.131",
+      "gimbal": "10.0.5.133",
+      "silvus": "10.0.5.134",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-028",
+      "jetson": "10.0.5.136",
+      "gimbal": "10.0.5.138",
+      "silvus": "10.0.5.139",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-029",
+      "jetson": "10.0.5.141",
+      "gimbal": "10.0.5.143",
+      "silvus": "10.0.5.144",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-030",
+      "jetson": "10.0.5.146",
+      "gimbal": "10.0.5.148",
+      "silvus": "10.0.5.149",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-031",
+      "jetson": "10.0.5.151",
+      "gimbal": "10.0.5.153",
+      "silvus": "10.0.5.154",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "Refly-IBB-032",
+      "jetson": "10.0.5.156",
+      "gimbal": "10.0.5.158",
+      "silvus": "10.0.5.159",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-033",
+      "jetson": "10.0.5.161",
+      "gimbal": "10.0.5.163",
+      "silvus": "10.0.5.164",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-034",
+      "jetson": "10.0.5.166",
+      "gimbal": "10.0.5.168",
+      "silvus": "10.0.5.169",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-035",
+      "jetson": "10.0.5.171",
+      "gimbal": "10.0.5.173",
+      "silvus": "10.0.5.174",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-036",
+      "jetson": "10.0.5.176",
+      "gimbal": "10.0.5.178",
+      "silvus": "10.0.5.179",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-037",
+      "jetson": "10.0.5.181",
+      "gimbal": "10.0.5.183",
+      "silvus": "10.0.5.184",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-038",
+      "jetson": "10.0.5.186",
+      "gimbal": "10.0.5.188",
+      "silvus": "10.0.5.189",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-039",
+      "jetson": "10.0.5.191",
+      "gimbal": "10.0.5.193",
+      "silvus": "10.0.5.194",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-040",
+      "jetson": "10.0.5.196",
+      "gimbal": "10.0.5.198",
+      "silvus": "10.0.5.199",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-041",
+      "jetson": "10.0.5.201",
+      "gimbal": "10.0.5.203",
+      "silvus": "10.0.5.204",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-042",
+      "jetson": "10.0.5.206",
+      "gimbal": "10.0.5.208",
+      "silvus": "10.0.5.209",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-043",
+      "jetson": "10.0.5.211",
+      "gimbal": "10.0.5.213",
+      "silvus": "10.0.5.214",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-044",
+      "jetson": "10.0.5.216",
+      "gimbal": "10.0.5.218",
+      "silvus": "10.0.5.219",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-045",
+      "jetson": "10.0.5.221",
+      "gimbal": "10.0.5.223",
+      "silvus": "10.0.5.224",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-046",
+      "jetson": "10.0.5.226",
+      "gimbal": "10.0.5.228",
+      "silvus": "10.0.5.229",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-047",
+      "jetson": "10.0.5.231",
+      "gimbal": "10.0.5.233",
+      "silvus": "10.0.5.234",
+      "radio": "Silvus"
+    },
+    {
+      "family": "IBB",
+      "name": "refly-IBB-048",
+      "jetson": "10.0.5.236",
+      "gimbal": "10.0.5.238",
+      "silvus": "10.0.5.239",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-001",
+      "jetson": "10.0.3.1",
+      "gimbal": "10.0.3.3",
+      "silvus": "10.0.3.4",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-002",
+      "jetson": "10.0.3.6",
+      "gimbal": "10.0.3.8",
+      "silvus": "10.0.3.9",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-003",
+      "jetson": "10.0.3.11",
+      "gimbal": "10.0.3.13",
+      "silvus": "10.0.3.14",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-004",
+      "jetson": "10.0.3.16",
+      "gimbal": "10.0.3.18",
+      "silvus": "10.0.3.19",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-005",
+      "jetson": "10.0.3.21",
+      "gimbal": "10.0.3.23",
+      "silvus": "10.0.3.24",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-006",
+      "jetson": "10.0.3.26",
+      "gimbal": "10.0.3.28",
+      "silvus": "10.0.3.29",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-007",
+      "jetson": "10.0.3.31",
+      "gimbal": "10.0.3.33",
+      "silvus": "10.0.3.34",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-008",
+      "jetson": "10.0.3.36",
+      "gimbal": "",
+      "silvus": "10.0.3.39",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-009",
+      "jetson": "10.0.3.41",
+      "gimbal": "10.0.3.43",
+      "silvus": "10.0.3.44",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-010",
+      "jetson": "10.0.3.46",
+      "gimbal": "10.0.3.48",
+      "silvus": "10.0.3.49",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-011",
+      "jetson": "10.0.3.51",
+      "gimbal": "10.0.3.53",
+      "silvus": "10.0.3.54",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-012",
+      "jetson": "10.0.3.56",
+      "gimbal": "10.0.3.58",
+      "silvus": "10.0.3.59",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-013",
+      "jetson": "10.0.3.61",
+      "gimbal": "10.0.3.63",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-014",
+      "jetson": "10.0.3.66",
+      "gimbal": "10.0.3.68",
+      "silvus": "10.0.3.69",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-015",
+      "jetson": "10.0.3.71",
+      "gimbal": "10.0.3.73",
+      "silvus": "10.0.3.74",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-016",
+      "jetson": "10.0.3.76",
+      "gimbal": "10.0.3.78",
+      "silvus": "10.0.3.79",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-017",
+      "jetson": "10.0.3.81",
+      "gimbal": "10.0.3.83",
+      "silvus": "10.0.3.84",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-018",
+      "jetson": "10.0.3.86",
+      "gimbal": "10.0.3.88",
+      "silvus": "10.0.3.89",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-019",
+      "jetson": "10.0.3.91",
+      "gimbal": "10.0.9.93",
+      "silvus": "10.0.3.94",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-020",
+      "jetson": "10.0.3.96",
+      "gimbal": "10.0.3.98",
+      "silvus": "10.0.3.99",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-021",
+      "jetson": "10.0.3.101",
+      "gimbal": "10.0.3.103",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-022",
+      "jetson": "10.0.3.106",
+      "gimbal": "10.0.3.108",
+      "silvus": "10.0.3.109",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-023",
+      "jetson": "10.0.3.111",
+      "gimbal": "10.0.3.113",
+      "silvus": "10.0.3.114",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-024",
+      "jetson": "10.0.3.116",
+      "gimbal": "10.0.3.118",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-025",
+      "jetson": "10.0.3.121",
+      "gimbal": "10.0.3.123",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-026",
+      "jetson": "10.0.3.126",
+      "gimbal": "10.0.3.128",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-027",
+      "jetson": "10.0.3.131",
+      "gimbal": "10.0.3.133",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-028",
+      "jetson": "10.0.3.136",
+      "gimbal": "10.0.3.138",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-029",
+      "jetson": "10.0.3.141",
+      "gimbal": "10.0.3.143",
+      "silvus": "10.0.3.144",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-030",
+      "jetson": "",
+      "gimbal": "10.0.3.148",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-031",
+      "jetson": "10.0.3.151",
+      "gimbal": "10.0.3.153",
+      "silvus": "10.0.3.154",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Refly-sf-032",
+      "jetson": "10.0.3.156",
+      "gimbal": "10.0.3.158",
+      "silvus": "10.0.3.159",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "refly-sf-033",
+      "jetson": "10.0.3.161",
+      "gimbal": "10.0.3.163",
+      "silvus": "10.0.3.164",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Skyfence",
+      "name": "refly-sf-034",
+      "jetson": "10.0.3.166",
+      "gimbal": "",
+      "silvus": "",
+      "radio": "Silvus"
+    },
+    {
+      "family": "Agri",
+      "name": "refly-001",
+      "jetson": "10.0.112.1",
+      "gimbal": "10.0.112.3",
+      "silvus": "10.0.112.4",
+      "radio": "DoodleLabs"
+    }
+  ],
+  "skyhives": [
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-001",
+      "boardcom": "10.0.2.1",
+      "spoiler": "10.0.2.2",
+      "silvus": "10.0.2.3",
+      "genset": "10.0.2.4",
+      "doodleLabs": ""
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-002",
+      "boardcom": "10.0.2.11",
+      "spoiler": "10.0.2.12",
+      "silvus": "10.0.2.13",
+      "genset": "10.0.2.14",
+      "doodleLabs": ""
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-003",
+      "boardcom": "10.0.2.21",
+      "spoiler": "10.0.2.22",
+      "silvus": "10.0.2.23",
+      "genset": "10.0.2.24",
+      "doodleLabs": ""
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-004",
+      "boardcom": "10.0.2.31",
+      "spoiler": "10.0.2.32",
+      "silvus": "10.0.2.33",
+      "genset": "10.0.2.34",
+      "doodleLabs": ""
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-005",
+      "boardcom": "10.0.2.41",
+      "spoiler": "10.0.2.42",
+      "silvus": "10.0.2.43",
+      "genset": "10.0.2.44",
+      "doodleLabs": ""
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-006",
+      "boardcom": "10.0.2.51",
+      "spoiler": "10.0.2.52",
+      "silvus": "10.0.2.53",
+      "genset": "10.0.2.54",
+      "doodleLabs": ""
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-001",
+      "boardcom": "10.0.2.1",
+      "spoiler": "10.0.2.2",
+      "silvus": "10.0.2.3",
+      "genset": "10.0.2.4",
+      "doodleLabs": ""
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-002",
+      "boardcom": "10.0.2.11",
+      "spoiler": "10.0.2.12",
+      "silvus": "10.0.2.13",
+      "genset": "10.0.2.14",
+      "doodleLabs": ""
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-003",
+      "boardcom": "10.0.2.21",
+      "spoiler": "10.0.2.22",
+      "silvus": "10.0.2.23",
+      "genset": "10.0.2.24",
+      "doodleLabs": ""
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-004",
+      "boardcom": "10.0.2.31",
+      "spoiler": "10.0.2.32",
+      "silvus": "10.0.2.33",
+      "genset": "10.0.2.34",
+      "doodleLabs": ""
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-005",
+      "boardcom": "10.0.2.41",
+      "spoiler": "10.0.2.42",
+      "silvus": "10.0.2.43",
+      "genset": "10.0.2.44",
+      "doodleLabs": ""
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-006",
+      "boardcom": "10.0.2.51",
+      "spoiler": "10.0.2.52",
+      "silvus": "10.0.2.53",
+      "genset": "10.0.2.54",
+      "doodleLabs": ""
+    },
+    {
+      "family": "Agri",
+      "name": "Skyhive-007",
+      "boardcom": "10.0.111.61",
+      "spoiler": "10.0.111.62",
+      "silvus": "10.0.111.63",
+      "genset": "",
+      "doodleLabs": "10.223.142.39"
+    }
+  ],
+  "antennas": [
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-001 tracking antenna",
+      "skyhive": "Skyhive-ibb-001",
+      "retrack": "10.0.2.5",
+      "silvus": "10.0.2.6",
+      "spoilerSilvus": "172.19.11.131"
+    },
+    {
+      "family": "IBB",
+      "name": "retrack 22",
+      "skyhive": "Skyhive-ibb-002",
+      "retrack": "10.0.2.15",
+      "silvus": "10.0.2.16",
+      "spoilerSilvus": ""
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-003 tracking antenna",
+      "skyhive": "Skyhive-ibb-003",
+      "retrack": "10.0.2.25",
+      "silvus": "10.0.2.26",
+      "spoilerSilvus": "172.19.11.239"
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-004 tracking antenna",
+      "skyhive": "Skyhive-ibb-004",
+      "retrack": "10.0.2.35",
+      "silvus": "10.0.2.36",
+      "spoilerSilvus": "172.19.11.143"
+    },
+    {
+      "family": "IBB",
+      "name": "Skyhive-ibb-005 tracking antenna",
+      "skyhive": "Skyhive-ibb-005",
+      "retrack": "10.0.2.45",
+      "silvus": "10.0.2.46",
+      "spoilerSilvus": "172.19.11.127"
+    },
+    {
+      "family": "IBB",
+      "name": "Retrack 28",
+      "skyhive": "Skyhive-ibb-006",
+      "retrack": "10.0.2.55",
+      "silvus": "10.0.2.56",
+      "spoilerSilvus": "172.19.11.128"
+    },
+    {
+      "family": "IBB",
+      "name": "Retrack-25",
+      "skyhive": "",
+      "retrack": "10.0.2.85",
+      "silvus": "10.0.2.86",
+      "spoilerSilvus": "172.19.11.119"
+    },
+    {
+      "family": "Skyfence",
+      "name": "retrack 23",
+      "skyhive": "Skyhive-sf-001",
+      "retrack": "10.0.2.5",
+      "silvus": "10.0.2.6",
+      "spoilerSilvus": "172.19.11.131"
+    },
+    {
+      "family": "Skyfence",
+      "name": "retrack 22",
+      "skyhive": "Skyhive-sf-002",
+      "retrack": "10.0.2.15",
+      "silvus": "10.0.2.16",
+      "spoilerSilvus": ""
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-003 tracking antenna",
+      "skyhive": "Skyhive-sf-003",
+      "retrack": "10.0.2.25",
+      "silvus": "10.0.2.26",
+      "spoilerSilvus": "172.19.11.239"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Skyhive-sf-004 tracking antenna",
+      "skyhive": "Skyhive-sf-004",
+      "retrack": "10.0.2.35",
+      "silvus": "10.0.2.36",
+      "spoilerSilvus": "172.19.11.143"
+    },
+    {
+      "family": "Skyfence",
+      "name": "retrack 27",
+      "skyhive": "Skyhive-sf-005",
+      "retrack": "10.0.2.45",
+      "silvus": "10.0.2.46",
+      "spoilerSilvus": "172.19.11.127"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Retrack 28",
+      "skyhive": "Skyhive-sf-006",
+      "retrack": "10.0.2.55",
+      "silvus": "10.0.2.56",
+      "spoilerSilvus": "172.19.11.128"
+    },
+    {
+      "family": "Skyfence",
+      "name": "Retrack-25",
+      "skyhive": "",
+      "retrack": "",
+      "silvus": "10.0.2.85",
+      "spoilerSilvus": "172.19.11.119"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ import { SimLogDownloadButton } from "@/components/sim-log-download-button";
 import { formatDate } from "@/lib/format";
 import { isEmptyReporterDraft, summarizeReporter } from "@/lib/reporter-import";
 import { parseReporterExport, reporterStoreFromFile } from "@/lib/reporter-parse";
-import { caseById, droneById } from "@/lib/selectors";
+import { caseLabel, droneById } from "@/lib/selectors";
 import { simLogRelFromNotes } from "@/lib/sim-import";
 import { useHub } from "@/lib/store";
 import { EVIDENCE_KINDS, type EvidenceKind } from "@/lib/types";
@@ -95,8 +95,9 @@ function ImportReporterCard() {
         <CardTitle>Import field report</CardTitle>
         <CardDescription>
           Export Report on the Linux reporter writes a Chromium PDF. Upload that PDF here
-          (including 23-Oct-2026.pdf), or paste Share text from the iPhone reporter. A save
-          in the same laptop browser is picked up within a second.
+          (including 23-Oct-2026.pdf), paste Share text from the iPhone reporter, or upload a
+          Word field test report (the same file as GNSS denied logs). A save in the same laptop
+          browser is picked up within a second.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
@@ -127,7 +128,7 @@ function ImportReporterCard() {
             PDF or JSON
             <Input
               type="file"
-              accept=".pdf,.json,.txt,application/pdf,application/json,text/plain"
+              accept=".pdf,.docx,.json,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/json,text/plain"
               disabled={busy}
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -290,14 +291,11 @@ export function ReportsBoard() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Unassigned</SelectItem>
-                  {state.runs.map((run) => {
-                    const testCase = caseById(state, run.testCaseId);
-                    return (
-                      <SelectItem key={run.id} value={run.id}>
-                        {testCase?.code} {formatDate(run.startedAt)}
-                      </SelectItem>
-                    );
-                  })}
+                  {state.runs.map((run) => (
+                    <SelectItem key={run.id} value={run.id}>
+                      {caseLabel(state, run.testCaseId)} {formatDate(run.startedAt)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </label>

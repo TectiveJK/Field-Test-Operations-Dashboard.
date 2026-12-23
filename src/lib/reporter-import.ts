@@ -3,6 +3,7 @@ import { isAirframe, type HubState, type Issue, type RunResult, type TestCase, t
 
 export const REPORTER_STORE_KEY = "dft-reporter-ios-draft-v1";
 export const REPORTER_CACHE_KEY = "tective-ftod-reporter-live-v1";
+export const REPORTER_LOCK_KEY = "tective-ftod-reporter-lock-v1";
 export const REPORTER_EXPORT_CHANNEL = "tective-reporter-export";
 
 const ISSUE_PREFIX = "ISS-REP-";
@@ -211,6 +212,37 @@ export function cacheReporterStore(store: ReporterStore | null) {
   }
 }
 
+export function persistReporterStore(store: ReporterStore | null) {
+  const slim = slimReporterStore(store);
+  if (!slim || isEmptyReporterDraft(slim)) return;
+  cacheReporterStore(slim);
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(REPORTER_STORE_KEY, JSON.stringify(slim));
+  } catch {
+    /* quota — keep the in-memory copy */
+  }
+}
+
+export function persistReporterLock(key: string) {
+  if (typeof window === "undefined") return;
+  try {
+    if (key) window.localStorage.setItem(REPORTER_LOCK_KEY, key);
+    else window.localStorage.removeItem(REPORTER_LOCK_KEY);
+  } catch {
+    /* quota */
+  }
+}
+
+export function readReporterLock(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(REPORTER_LOCK_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export function readReporterStore(): ReporterStore | null {
   const draft = readStoredReporter(REPORTER_STORE_KEY);
   const cached = readStoredReporter(REPORTER_CACHE_KEY);
@@ -245,6 +277,16 @@ function latestTime(store: ReporterStore | null) {
   return max;
 }
 
+export function campaignDay(store: ReporterStore | null): string {
+  if (!store?.flights.length) return "";
+  let max = "";
+  for (const flight of store.flights) {
+    const day = String(flight.dateTime ?? "").trim().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day > max) max = day;
+  }
+  return max;
+}
+
 export function reporterKey(store: ReporterStore | null): string {
   if (!store) return "";
   const scored = scoredFlights(store);
@@ -254,12 +296,16 @@ export function reporterKey(store: ReporterStore | null): string {
   return `${scored.length}|${latestTime(store)}|${results}|${store.conclusion}`;
 }
 
-export function preferReporter(local: ReporterStore | null, remote: ReporterStore | null): ReporterStore {
+function pickReporter(local: ReporterStore | null, remote: ReporterStore | null): ReporterStore | null {
   const left = slimReporterStore(isEmptyReporterDraft(local) ? null : local);
   const right = slimReporterStore(isEmptyReporterDraft(remote) ? null : remote);
-  if (!left && !right) return SNAPSHOT_REPORTER;
-  if (!left) return right ?? SNAPSHOT_REPORTER;
+  if (!left) return right;
   if (!right) return left;
+  const leftDay = campaignDay(left);
+  const rightDay = campaignDay(right);
+  if (leftDay && rightDay && leftDay !== rightDay) {
+    return leftDay > rightDay ? left : right;
+  }
   const leftTime = latestTime(left);
   const rightTime = latestTime(right);
   const leftScored = scoredFlights(left).length;
@@ -274,6 +320,10 @@ export function preferReporter(local: ReporterStore | null, remote: ReporterStor
   }
   if (leftScored !== rightScored) return leftScored > rightScored ? left : right;
   return reporterKey(left).length >= reporterKey(right).length ? left : right;
+}
+
+export function preferReporter(local: ReporterStore | null, remote: ReporterStore | null): ReporterStore {
+  return pickReporter(pickReporter(local, remote), SNAPSHOT_REPORTER) ?? SNAPSHOT_REPORTER;
 }
 
 export function overallFromReporter(store: ReporterStore): RunResult {

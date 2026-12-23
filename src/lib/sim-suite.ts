@@ -476,3 +476,35 @@ export const SUITE: SuiteMission[] = [
     throw new Error(`Expected 20 missions, got ${ids.length}`);
   }
 }
+
+export function missionById(id: string) {
+  return SUITE.find((item) => item.id === id) ?? null;
+}
+
+export function simCodeOf(id: string, fallbackIndex?: number) {
+  const index = SUITE.findIndex((item) => item.id === id);
+  if (index >= 0) return `SIM-${String(index + 1).padStart(2, "0")}`;
+  const numbered = String(id).match(/^(?:SIM[-_ ]?)?(\d+)$/i);
+  if (numbered) return `SIM-${numbered[1].padStart(2, "0")}`;
+  if (typeof fallbackIndex === "number" && fallbackIndex > 0) {
+    return `SIM-${String(fallbackIndex).padStart(2, "0")}`;
+  }
+  return "";
+}
+
+export function humanizeMissionId(id: string) {
+  const raw = String(id ?? "").trim();
+  if (!raw) return "";
+  const simCode = raw.match(/^(SIM-\d+)/i);
+  if (simCode) return simCode[1].toUpperCase();
+  return raw
+    .replace(/^sim[-_]?/i, "")
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
+
+export function simMissionName(id: string) {
+  return missionById(id)?.name || humanizeMissionId(id);
+}

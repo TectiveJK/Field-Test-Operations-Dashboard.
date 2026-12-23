@@ -3,6 +3,9 @@ export const WEATHER_CACHE_KEY = "tective-ftod-weather-v1";
 /** Tective B.V., Rotterdamseweg 370 A13, Delft. */
 export const TECTIVE_DELFT = { lat: 51.9918, lon: 4.3714, label: "Delft" };
 
+/** Official KNMI forecast (Royal Netherlands Meteorological Institute). */
+export const WEATHER_MORE_URL = "https://www.knmi.nl/nederland-nu/weer/verwachtingen";
+
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 export type WeatherReading = {

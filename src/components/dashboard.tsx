@@ -22,7 +22,7 @@ import { EXISTING_APPS } from "@/lib/seed";
 import {
   activePlan,
   buildById,
-  caseById,
+  caseLabel,
   counts,
   dailySummary,
   droneById,
@@ -30,7 +30,7 @@ import {
   openIssues,
   planLabel,
   skippedPlanCarryover,
-  todayRuns,
+  latestResults,
 } from "@/lib/selectors";
 import { summarizeReporter } from "@/lib/reporter-import";
 import { summarizeSim } from "@/lib/sim-import";
@@ -43,7 +43,7 @@ export function Dashboard() {
   const kpi = counts(state);
   const plan = activePlan(state);
   const skipped = skippedPlanCarryover(state);
-  const runs = todayRuns(state);
+  const runs = latestResults(state);
   const issues = openIssues(state);
   const nextIssues = nextActions(state).filter((action) => !action.planId);
   const summary = dailySummary(state);
@@ -63,6 +63,7 @@ export function Dashboard() {
         <ExportPdfButton page="today" />
       </div>
       <section className="overflow-hidden rounded-xl border border-slate-200">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static Pages export has no image loader */}
         <img
           src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/tective-banner.png`}
           alt="Tective — Automated drone deployment"
@@ -357,29 +358,31 @@ export function Dashboard() {
           <CardHeader className="border-b">
             <CardTitle>Latest results</CardTitle>
             <CardDescription>
-              Today&apos;s field flights from Drone Flight Test Reporter, plus SIM cases recorded in this hub
+              Every scored SIM mission (latest result per case), plus today&apos;s field flights from
+              Drone Flight Test Reporter
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             {runs.length === 0 ? (
-              <Empty>No runs recorded today.</Empty>
+              <Empty>No SIM or field results in this hub yet.</Empty>
             ) : (
               <ul className="divide-y">
                 {runs.map((run) => {
-                  const testCase = caseById(state, run.testCaseId);
                   const drone = droneById(state, run.droneId);
                   const build = buildById(state, run.buildId);
                   return (
                     <li key={run.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center">
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium">
-                          {testCase?.code} {testCase?.name}
-                        </p>
+                        <p className="text-sm font-medium">{caseLabel(state, run.testCaseId)}</p>
                         <p className="truncate text-xs text-slate-600">
-                          {drone?.name}
-                          {build?.jenkins ? ` · Jenkins ${build.jenkins}` : build?.label ? ` · ${build.label}` : ""}
-                          {` · ${run.environment}`}
-                          {run.measurements ? ` · ${run.measurements}` : ""}
+                          {[
+                            drone?.name,
+                            build?.jenkins ? `Jenkins ${build.jenkins}` : build?.label,
+                            run.environment,
+                            run.measurements,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                       </div>
                       <StatusBadge value={run.result} />

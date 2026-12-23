@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate, formatTime } from "@/lib/format";
-import { buildById, droneById, runsForCase } from "@/lib/selectors";
+import { buildById, caseLabel, droneById, runsForCase } from "@/lib/selectors";
 import { summarizeReporter } from "@/lib/reporter-import";
 import { summarizeSim } from "@/lib/sim-import";
 import { useHub } from "@/lib/store";
@@ -45,8 +45,8 @@ export function TestsBoard() {
           <h2 className="text-xl font-semibold tracking-tight">Regression tests & runs</h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
             Field flights from Drone Flight Test Reporter plus the Gitea SIM Flight Testing
-            catalog (20 SkyCommand simulator missions). Record an extra run here if you want
-            it on this hub. Per-tester SIM results stay in that app.
+            catalog. Missions after SIM-20 keep their names from that app. Record an extra run
+            here if you want it on this hub. Per-tester SIM results stay in that app.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
@@ -170,7 +170,6 @@ export function TestsBoard() {
               ) : (
                 <ul className="divide-y">
                   {history.map((run) => {
-                    const test = state.testCases.find((item) => item.id === run.testCaseId);
                     const drone = droneById(state, run.droneId);
                     const build = buildById(state, run.buildId);
                     return (
@@ -179,9 +178,7 @@ export function TestsBoard() {
                         className="flex flex-col gap-2 px-4 py-3 lg:flex-row lg:items-center"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium">
-                            {test?.code} {test?.name}
-                          </p>
+                          <p className="text-sm font-medium">{caseLabel(state, run.testCaseId)}</p>
                           <p className="truncate text-xs text-slate-600">
                             {formatDate(run.startedAt)} {formatTime(run.startedAt)} · {drone?.name} ·
                             {build?.jenkins

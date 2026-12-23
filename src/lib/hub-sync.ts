@@ -15,6 +15,7 @@ import {
   storedArtifactsKey,
   type SimStore,
 } from "@/lib/sim-import";
+import { gnssImportKey, slimGnssImports, type GnssFlight } from "@/lib/gnss-log";
 import type {
   ChecklistItem,
   DroneStatus,
@@ -37,6 +38,7 @@ export type HubSyncPayload = {
   updatedAt: string;
   sim: SimStore | null;
   reporter: ReporterStore | null;
+  gnss: GnssFlight[] | null;
   hub: {
     decision: GoDecision;
     decisionReason: string;
@@ -70,6 +72,7 @@ function asPayload(raw: unknown): HubSyncPayload | null {
     updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : "",
     sim: asStore(item.sim),
     reporter: asReporterStore(item.reporter),
+    gnss: slimGnssImports(item.gnss),
     hub: item.hub && typeof item.hub === "object" ? item.hub : null,
   };
 }
@@ -113,13 +116,15 @@ export function snapshotForSync(
   hub: HubState,
   sim: SimStore | null,
   reporter: ReporterStore | null,
-  updatedAt: string
+  updatedAt: string,
+  gnss: GnssFlight[] | null = null
 ): HubSyncPayload {
   return {
     kind: "tective-ftod-hub",
     updatedAt,
     sim: slimSimStore(sim),
     reporter: slimReporterStore(reporter),
+    gnss: slimGnssImports(gnss),
     hub: {
       decision: hub.decision,
       decisionReason: hub.decisionReason,
@@ -151,6 +156,7 @@ export async function publishReporterExport(store: ReporterStore): Promise<void>
     updatedAt: new Date().toISOString(),
     sim: remote?.sim ?? null,
     reporter,
+    gnss: remote?.gnss ?? null,
     hub: remote?.hub ?? null,
   });
 }
@@ -164,6 +170,7 @@ export async function publishSimExport(store: SimStore): Promise<void> {
     updatedAt: new Date().toISOString(),
     sim,
     reporter: remote?.reporter ?? null,
+    gnss: remote?.gnss ?? null,
     hub: remote?.hub ?? null,
   });
 }
@@ -225,13 +232,22 @@ export function shouldPublish(
   localUpdatedAt: string,
   localSim: SimStore | null,
   remote: HubSyncPayload | null,
-  localReporter: ReporterStore | null = null
+  localReporter: ReporterStore | null = null,
+  localGnss: GnssFlight[] | null = null
 ) {
-  if (!remote) return Boolean(localUpdatedAt || simKey(localSim) || reporterKey(preferReporter(localReporter, null)));
+  if (!remote) {
+    return Boolean(
+      localUpdatedAt ||
+        simKey(localSim) ||
+        reporterKey(preferReporter(localReporter, null)) ||
+        gnssImportKey(localGnss)
+    );
+  }
   if (localUpdatedAt && localUpdatedAt > (remote.updatedAt || "")) return true;
   const chosen = preferSim(localSim, remote.sim);
   if (chosen && simKey(chosen) !== simKey(remote.sim)) return true;
   if (chosen && liveArtifactsKey(chosen) !== storedArtifactsKey(remote.sim)) return true;
+  if (gnssImportKey(localGnss) && gnssImportKey(localGnss) !== gnssImportKey(remote.gnss)) return true;
   const localChosen = preferReporter(localReporter, null);
   const chosenReporter = preferReporter(localReporter, remote.reporter);
   if (!remote.reporter && reporterKey(localChosen)) return true;

@@ -2,7 +2,7 @@ import { formatClock, formatDate, formatTime, todayIso } from "@/lib/format";
 import {
   activePlan,
   buildById,
-  caseById,
+  caseLabel,
   counts,
   dailySummary,
   droneById,
@@ -12,9 +12,26 @@ import {
   questionThreeIssues,
   questionThreePlan,
   skippedPlanCarryover,
-  todayRuns,
+  latestResults,
   upcomingPlan,
 } from "@/lib/selectors";
+import {
+  droneSummaries,
+  formatHours,
+  gnssHourProgress,
+  gnssTotals,
+  type GnssFlight,
+} from "@/lib/gnss-log";
+import {
+  ipOrDash,
+  NETWORKING_ANTENNAS,
+  NETWORKING_FAMILIES,
+  NETWORKING_REFLIES,
+  NETWORKING_SKYHIVES,
+  NETWORKING_SOURCE,
+  networkingInFamily,
+  type NetworkingFamily,
+} from "@/lib/networking";
 import { summarizeReporter, type ReporterStore } from "@/lib/reporter-import";
 import { summarizeSim, type SimStore } from "@/lib/sim-import";
 import { isAirframe, type Drone, type HubState } from "@/lib/types";
@@ -22,7 +39,16 @@ import { APP_VERSION } from "@/lib/version";
 import { buildPdf, downloadPdf, type PdfSection } from "@/lib/pdf";
 import { readWeatherCache, weatherLine } from "@/lib/weather";
 
-export type ExportPage = "today" | "plan" | "tests" | "fleet" | "issues" | "deploy" | "reports";
+export type ExportPage =
+  | "today"
+  | "plan"
+  | "tests"
+  | "fleet"
+  | "issues"
+  | "deploy"
+  | "gnss"
+  | "networking"
+  | "reports";
 
 const FLEET_SECTIONS = ["Aircraft", "Hive", "Rotator", "Batteries"] as const;
 type FleetSection = (typeof FLEET_SECTIONS)[number];
@@ -34,6 +60,8 @@ const PAGE_TITLES: Record<ExportPage, string> = {
   fleet: "Fleet",
   issues: "Issues",
   deploy: "Deploy",
+  gnss: "GNSS denied logs",
+  networking: "Networking",
   reports: "All pages",
 };
 
@@ -145,7 +173,7 @@ function todaySections(
   const kpi = counts(state);
   const plan = activePlan(state);
   const skipped = skippedPlanCarryover(state);
-  const runs = todayRuns(state);
+  const runs = latestResults(state);
   const issues = openIssues(state);
   const actions = nextActions(state);
   const drones = state.drones.filter(isAirframe);
@@ -225,13 +253,12 @@ function todaySections(
   sections.push(
     runs.length
       ? {
-          heading: "Latest results (today)",
+          heading: "Latest results",
           records: runs.map((run) => {
-            const testCase = caseById(state, run.testCaseId);
             const drone = droneById(state, run.droneId);
             const build = buildById(state, run.buildId);
             return {
-              title: `${blank(testCase?.code)} ${blank(testCase?.name)}  ·  ${run.result}`,
+              title: `${caseLabel(state, run.testCaseId)}  ·  ${run.result}`,
               lines: [
                 `${blank(drone?.name)}  ·  ${run.environment}`,
                 build?.jenkins ? `Jenkins ${build.jenkins}` : blank(build?.label),
@@ -241,7 +268,7 @@ function todaySections(
             };
           }),
         }
-      : { heading: "Latest results (today)", empty: "No runs recorded today." },
+      : { heading: "Latest results", empty: "No SIM or field results in this hub yet." },
     { heading: "Daily summary", intro: dailySummary(state) },
     drones.length
       ? {
@@ -340,11 +367,10 @@ function testsSections(
       ? {
           heading: "Recorded runs",
           records: history.map((run) => {
-            const test = caseById(state, run.testCaseId);
             const drone = droneById(state, run.droneId);
             const build = buildById(state, run.buildId);
             return {
-              title: `${blank(test?.code)} ${blank(test?.name)}  ·  ${run.result}`,
+              title: `${caseLabel(state, run.testCaseId)}  ·  ${run.result}`,
               lines: [
                 when(run.startedAt),
                 `${blank(drone?.name)}  ·  ${run.environment}`,
@@ -521,11 +547,109 @@ function reportsOnlySections(state: HubState): PdfSection[] {
   ];
 }
 
+function gnssSections(flights: GnssFlight[]): PdfSection[] {
+  const totals = gnssTotals(flights);
+  const drones = droneSummaries(flights);
+  const progress = gnssHourProgress(totals.hours);
+  return [
+    {
+      heading: "GNSS-denied totals",
+      records: [
+        {
+          title: "Recorded GNSS-denied time",
+          lines: [
+            `Flights: ${totals.flights}`,
+            `Minutes: ${totals.minutes}`,
+            `Hours: ${formatHours(totals.hours)}`,
+            `Toward ${progress.target} h: ${progress.flown.toFixed(2)} / ${progress.target} h`,
+            progress.remaining > 0
+              ? `${progress.remaining.toFixed(2)} h still needed to reach ${progress.target} h`
+              : `${progress.target} h GNSS-denied target reached`,
+          ],
+        },
+      ],
+    },
+    drones.length
+      ? {
+          heading: "By airframe",
+          records: drones.map((item) => ({
+            title: item.drone,
+            lines: [`${item.flights} flights`, `${item.minutes} min`, formatHours(item.hours)],
+          })),
+        }
+      : { heading: "By airframe", empty: "No GNSS-denied flights." },
+  ];
+}
+
+function networkingFamilySections(family: NetworkingFamily): PdfSection[] {
+  const reflies = networkingInFamily(NETWORKING_REFLIES, family);
+  const skyhives = networkingInFamily(NETWORKING_SKYHIVES, family);
+  const antennas = networkingInFamily(NETWORKING_ANTENNAS, family);
+  return [
+    {
+      heading: `Networking · ${family}`,
+      intro: `Addresses from ${NETWORKING_SOURCE} sheet ${family}.`,
+    },
+    reflies.length
+      ? {
+          heading: `${family} ReFlies`,
+          records: reflies.map((item) => ({
+            title: item.name,
+            lines: [
+              `Jetson: ${ipOrDash(item.jetson)}`,
+              `Gimbal: ${ipOrDash(item.gimbal)}`,
+              `${item.radio}: ${ipOrDash(item.silvus)}`,
+            ],
+          })),
+        }
+      : { heading: `${family} ReFlies`, empty: `No ${family} ReFly addresses in the workbook.` },
+    skyhives.length
+      ? {
+          heading: `${family} SkyHives`,
+          records: skyhives.map((item) => ({
+            title: item.name,
+            lines: [
+              `Boardcom: ${ipOrDash(item.boardcom)}`,
+              `Spoiler: ${ipOrDash(item.spoiler)}`,
+              `Silvus: ${ipOrDash(item.silvus)}`,
+              `Genset: ${ipOrDash(item.genset)}`,
+              `DoodleLabs: ${ipOrDash(item.doodleLabs)}`,
+            ],
+          })),
+        }
+      : { heading: `${family} SkyHives`, empty: `No ${family} SkyHive addresses in the workbook.` },
+    antennas.length
+      ? {
+          heading: `${family} tracking antennas`,
+          records: antennas.map((item) => ({
+            title: item.name,
+            lines: [
+              item.skyhive ? `SkyHive: ${item.skyhive}` : "No linked SkyHive",
+              `Retrack: ${ipOrDash(item.retrack)}`,
+              `Silvus: ${ipOrDash(item.silvus)}`,
+              `Spoiler Silvus: ${ipOrDash(item.spoilerSilvus)}`,
+            ],
+          })),
+        }
+      : {
+          heading: `${family} tracking antennas`,
+          empty: `No ${family} tracking antennas in the workbook.`,
+        },
+  ];
+}
+
+function networkingSections(family?: NetworkingFamily): PdfSection[] {
+  if (family) return networkingFamilySections(family);
+  return NETWORKING_FAMILIES.flatMap((item) => networkingFamilySections(item));
+}
+
 function sectionsFor(
   page: ExportPage,
   state: HubState,
   lastSim: SimStore | null,
-  lastReporter: ReporterStore | null
+  lastReporter: ReporterStore | null,
+  gnssFlights: GnssFlight[],
+  networkingFamily?: NetworkingFamily
 ): PdfSection[] {
   switch (page) {
     case "today":
@@ -540,6 +664,10 @@ function sectionsFor(
       return issuesSections(state);
     case "deploy":
       return deploySections(state);
+    case "gnss":
+      return gnssSections(gnssFlights);
+    case "networking":
+      return networkingSections(networkingFamily);
     case "reports":
       return [
         ...todaySections(state, lastSim, lastReporter),
@@ -548,6 +676,8 @@ function sectionsFor(
         ...fleetSections(state),
         ...issuesSections(state),
         ...deploySections(state),
+        ...gnssSections(gnssFlights),
+        ...networkingSections(),
         ...reportsOnlySections(state),
       ];
   }
@@ -557,18 +687,31 @@ export function exportHubPdf(
   page: ExportPage,
   state: HubState,
   lastSim: SimStore | null,
-  lastReporter: ReporterStore | null = null
+  lastReporter: ReporterStore | null = null,
+  gnssFlights: GnssFlight[] = [],
+  networkingFamily?: NetworkingFamily
 ) {
   const title = PAGE_TITLES[page];
   const generated = formatClock(new Date());
+  const pageTitle =
+    page === "reports"
+      ? "Field Test Operations — all pages"
+      : page === "networking" && networkingFamily
+        ? `Field Test Operations — ${title} · ${networkingFamily}`
+        : `Field Test Operations — ${title}`;
   const bytes = buildPdf({
-    title: page === "reports" ? "Field Test Operations — all pages" : `Field Test Operations — ${title}`,
+    title: pageTitle,
     subtitle: [state.site, state.operator, state.decision].filter(Boolean).join(" · "),
     generated,
     version: APP_VERSION,
-    sections: sectionsFor(page, state, lastSim, lastReporter),
+    sections: sectionsFor(page, state, lastSim, lastReporter, gnssFlights, networkingFamily),
   });
   const stamp = todayIso();
-  const slug = page === "reports" ? "All-pages" : title.replaceAll(" ", "-");
+  const slug =
+    page === "reports"
+      ? "All-pages"
+      : page === "networking" && networkingFamily
+        ? `Networking-${networkingFamily}`
+        : title.replaceAll(" ", "-");
   downloadPdf(`FTOD-${slug}-${stamp}.pdf`, bytes);
 }
