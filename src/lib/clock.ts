@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 let nowMs = 0;
+let timer: number | null = null;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -15,13 +16,18 @@ function subscribe(listener: () => void) {
     nowMs = Date.now();
     queueMicrotask(emit);
   }
-  const timer = window.setInterval(() => {
-    nowMs = Date.now();
-    emit();
-  }, 1000);
+  if (timer == null) {
+    timer = window.setInterval(() => {
+      nowMs = Date.now();
+      emit();
+    }, 1000);
+  }
   return () => {
     listeners.delete(listener);
-    window.clearInterval(timer);
+    if (listeners.size === 0 && timer != null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
   };
 }
 
