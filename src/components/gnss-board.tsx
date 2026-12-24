@@ -23,7 +23,7 @@ function TotalsWindow({ flights }: { flights: GnssFlight[] }) {
   const importedMinutes = gnssTotals(flights.filter((item) => item.imported)).minutes;
   const progress = gnssHourProgress(totals.hours);
   return (
-    <Card className="border-blue-200 bg-white">
+    <Card className="border-[#364052]/20 bg-white">
       <CardHeader className="pb-2">
         <CardDescription>GNSS-denied totals</CardDescription>
         <CardTitle>Recorded GNSS-denied time</CardTitle>

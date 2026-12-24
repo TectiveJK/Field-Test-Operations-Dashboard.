@@ -39,7 +39,8 @@ import { GO_DECISIONS, isAirframe, type GoDecision } from "@/lib/types";
 
 export function Dashboard() {
   const { state, lastSim, lastReporter, setDecision } = useHub();
-  const [reason, setReason] = useState(state.decisionReason);
+  const [reasonDraft, setReasonDraft] = useState<string | null>(null);
+  const reason = reasonDraft ?? state.decisionReason;
   const kpi = counts(state);
   const plan = activePlan(state);
   const skipped = skippedPlanCarryover(state);
@@ -84,7 +85,11 @@ export function Dashboard() {
           <div className="flex min-w-0 flex-1 gap-2 sm:max-w-md">
             <Select
               value={state.decision}
-              onValueChange={(value) => value && setDecision(value as GoDecision, reason)}
+              onValueChange={(value) => {
+                if (!value) return;
+                setDecision(value as GoDecision, reason);
+                setReasonDraft(null);
+              }}
             >
               <SelectTrigger className="flex-1 bg-white">
                 <SelectValue />
@@ -102,14 +107,17 @@ export function Dashboard() {
           <div className="flex min-w-0 flex-1 gap-2 sm:max-w-md">
             <Input
               value={reason}
-              onChange={(event) => setReason(event.target.value)}
+              onChange={(event) => setReasonDraft(event.target.value)}
               className="bg-white"
               placeholder="GO / NO-GO reason"
             />
             <Button
               variant="outline"
               className="bg-white"
-              onClick={() => setDecision(state.decision, reason)}
+              onClick={() => {
+                setDecision(state.decision, reason);
+                setReasonDraft(null);
+              }}
             >
               Update
             </Button>

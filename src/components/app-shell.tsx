@@ -110,7 +110,8 @@ function AppShellView({
                 href={hrefOf(item.href)}
                 className={cn(
                   "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
-                  active && "bg-[var(--ops-orange)] text-[var(--ops-navy)] shadow-sm hover:bg-[var(--ops-orange)] hover:text-[var(--ops-navy)]"
+                  active &&
+                    "bg-[var(--ops-orange)] text-[var(--ops-navy)] shadow-sm hover:bg-[var(--ops-orange)] hover:text-[var(--ops-navy)]"
                 )}
               >
                 <Icon className="size-4" />
@@ -198,11 +199,24 @@ function AppShellView({
                         onClick={() => setMenuOpen(false)}
                         className={cn(
                           "flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white",
-                          active && "bg-[var(--ops-orange)] text-[var(--ops-navy)] hover:bg-[var(--ops-orange)] hover:text-[var(--ops-navy)]"
+                          active &&
+                            "bg-[var(--ops-orange)] text-[var(--ops-navy)] hover:bg-[var(--ops-orange)] hover:text-[var(--ops-navy)]"
                         )}
                       >
                         <Icon className="size-4" />
                         {item.label}
+                        {item.href === "/issues" && open > 0 ? (
+                          <span
+                            className={cn(
+                              "ml-auto rounded-full px-1.5 text-[11px] font-semibold",
+                              active
+                                ? "bg-[var(--ops-navy)]/15 text-[var(--ops-navy)]"
+                                : "bg-[var(--ops-orange)]/20 text-[var(--ops-orange)]"
+                            )}
+                          >
+                            {open}
+                          </span>
+                        ) : null}
                       </Link>
                     );
                   })}

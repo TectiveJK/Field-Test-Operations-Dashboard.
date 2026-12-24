@@ -204,12 +204,22 @@ export function durationMinutes(raw: string): number | null {
   if (hm) return Number(hm[1]) * 60 + Number(hm[2]);
   const clockOnly = text.match(/^(?:approx(?:imately)?\s+)?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/i);
   if (clockOnly) {
-    const hours = Number(clockOnly[1]);
-    const minutes = Number(clockOnly[2]);
-    const seconds = Number(clockOnly[3] || 0);
-    if (hours < 24 && minutes < 60 && seconds < 60 && (hours > 0 || minutes > 0 || seconds > 0)) {
-      return hours * 60 + minutes + seconds / 60;
+    const first = Number(clockOnly[1]);
+    const second = Number(clockOnly[2]);
+    const third = clockOnly[3] == null ? null : Number(clockOnly[3]);
+    if (second >= 60 || (third != null && (third >= 60 || !Number.isFinite(third)))) return null;
+    if (!Number.isFinite(first) || !Number.isFinite(second)) return null;
+    if (third != null) {
+      if (first >= 24) return null;
+      const minutes = first * 60 + second + third / 60;
+      return minutes > 0 ? minutes : null;
     }
+    // Duration labels are not wall-clock times. "00:12" is 12 min; "12:30" is 12 min 30 s.
+    // "1:30" / "2:30" stay hours:minutes because 1–2 h missions exist.
+    if (first === 0) return second > 0 ? second : null;
+    if (first >= 3) return first + second / 60;
+    const minutes = first * 60 + second;
+    return minutes > 0 ? minutes : null;
   }
   const minutes = text.match(/(\d+(?:\.\d+)?)\s*min(?:ute)?s?\b/i);
   if (minutes) return Number(minutes[1]);
