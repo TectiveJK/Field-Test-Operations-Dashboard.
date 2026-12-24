@@ -69,12 +69,12 @@ export function NetworkingBoard() {
               className={cn(
                 "-mb-px flex shrink-0 items-center gap-2 border border-b-0 px-4 py-2 text-sm whitespace-nowrap",
                 selected
-                  ? "border-slate-200 bg-white font-semibold text-[#2b7cd3]"
+                  ? "border-slate-200 border-b-white bg-white font-semibold text-[#364052]"
                   : "border-transparent bg-transparent font-normal text-slate-700 hover:bg-white/70 hover:text-slate-900"
               )}
             >
               {item}
-              <span className={cn("text-[11px] font-normal", selected ? "text-blue-500" : "text-slate-500")}>
+              <span className={cn("text-[11px] font-normal", selected ? "text-[#c47a0a]" : "text-slate-500")}>
                 {itemCounts.reflies}
               </span>
             </button>

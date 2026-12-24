@@ -35,6 +35,7 @@ function toWinAnsi(text: string) {
     "\u00a0": " ",
     "\u00b7": "-",
     "\u2192": "->",
+    "\u00b0": "\u00b0",
   };
   return Array.from(text)
     .map((ch) => {
@@ -55,7 +56,7 @@ function pdfEscape(text: string) {
 
 function wrapLine(text: string, fontSize: number): string[] {
   const cleaned = toWinAnsi(text).replaceAll("\r", "").replaceAll("\t", " ");
-  const maxChars = Math.max(18, Math.floor(CONTENT_W / (fontSize * 0.5)));
+  const maxChars = Math.max(18, Math.floor(CONTENT_W / (fontSize * 0.55)));
   const out: string[] = [];
   for (const paragraph of cleaned.split("\n")) {
     const words = paragraph.split(/\s+/).filter(Boolean);
@@ -92,6 +93,15 @@ function wrapLine(text: string, fontSize: number): string[] {
 
 function pad10(n: number) {
   return String(n).padStart(10, "0");
+}
+
+function latin1Bytes(text: string) {
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    bytes[i] = code < 256 ? code : 63;
+  }
+  return bytes;
 }
 
 export function buildPdf(input: {
@@ -218,13 +228,12 @@ export function buildPdf(input: {
     objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
   }
 
-  const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
   const offsets = [0];
   let cursor = 0;
 
   function push(text: string) {
-    const bytes = encoder.encode(text);
+    const bytes = latin1Bytes(text);
     chunks.push(bytes);
     cursor += bytes.length;
   }
@@ -253,7 +262,7 @@ export function buildPdf(input: {
 
 export function downloadPdf(filename: string, bytes: Uint8Array) {
   const copy = Uint8Array.from(bytes);
-  const blob = new Blob([copy.buffer], { type: "application/pdf" });
+  const blob = new Blob([copy], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

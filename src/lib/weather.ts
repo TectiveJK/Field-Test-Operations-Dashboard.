@@ -70,6 +70,31 @@ export function weatherLine(reading: WeatherReading) {
   return `${reading.condition}  ${formatTemp(reading.temperatureC)}  wind ${formatMs(reading.windMs)}  gust ${formatMs(reading.gustMs)}`;
 }
 
+/** Cached or live readings older than this are last-known, not current. */
+export const WEATHER_STALE_MS = 30 * 60 * 1000;
+
+export function weatherFetchedMs(reading: WeatherReading) {
+  const at = Date.parse(reading.fetchedAt);
+  return Number.isFinite(at) ? at : Number.NaN;
+}
+
+export function isWeatherStale(reading: WeatherReading, now = Date.now()) {
+  const at = weatherFetchedMs(reading);
+  if (!Number.isFinite(at)) return true;
+  return now - at > WEATHER_STALE_MS;
+}
+
+export function formatWeatherClock(reading: WeatherReading) {
+  const at = weatherFetchedMs(reading);
+  if (!Number.isFinite(at)) return "";
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Europe/Amsterdam",
+  }).format(new Date(at));
+}
+
 export function readWeatherCache(): WeatherReading | null {
   if (typeof window === "undefined") return null;
   try {

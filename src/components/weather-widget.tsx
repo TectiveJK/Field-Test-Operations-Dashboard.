@@ -17,6 +17,8 @@ import {
   fetchWeather,
   formatMs,
   formatTemp,
+  formatWeatherClock,
+  isWeatherStale,
   readWeatherCache,
   weatherIconKind,
   weatherLine,
@@ -118,12 +120,13 @@ export function WeatherWidget() {
     );
   }
 
-  const stale = status === "cached";
+  const stale = status === "cached" || isWeatherStale(reading);
+  const stamp = formatWeatherClock(reading);
   return (
     <div className="flex items-start justify-end gap-2">
       <div
-        className="leading-tight text-[var(--ops-navy)]"
-        title={`${reading.place}${stale ? " · last reading" : ""} · ${weatherLine(reading)}`}
+        className="leading-tight text-slate-900"
+        title={`${reading.place}${stale ? " · last reading" : " · live"} · ${weatherLine(reading)}${stamp ? ` · ${stamp} Europe/Amsterdam` : ""}`}
       >
         <p className="flex items-center justify-end gap-1.5 text-sm font-semibold sm:text-base">
           <ConditionIcon code={reading.code} />
@@ -134,6 +137,11 @@ export function WeatherWidget() {
           wind {formatMs(reading.windMs)}
           <span className="text-[var(--ops-navy)]/45"> · </span>
           gust {formatMs(reading.gustMs)}
+        </p>
+        <p className={`mt-0.5 text-[11px] font-medium ${stale ? "text-amber-800" : "text-slate-500"}`}>
+          {stale ? "Last reading" : "Updated"}
+          {stamp ? ` ${stamp}` : ""}
+          {` · ${reading.place}`}
         </p>
       </div>
       <MoreWeatherButton />
