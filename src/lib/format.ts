@@ -71,6 +71,13 @@ export function newId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+export function nextIssueId(existing: string[]) {
+  const used = new Set(existing);
+  let n = 1;
+  while (used.has(`ISS-${n}`)) n += 1;
+  return `ISS-${n}`;
+}
+
 export function todayIso() {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Amsterdam",

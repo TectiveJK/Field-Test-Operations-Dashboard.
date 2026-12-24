@@ -49,42 +49,43 @@
 }
 
 :root {
-  --ops-navy: #304050;
-  --ops-navy-deep: #263240;
-  --ops-orange: #fcab22;
-  --ops-canvas: #e6e9ed;
-  --background: #e6e9ed;
-  --foreground: #304050;
+  /* Tective logo: navy disc #364052, orange ring #FCA818 */
+  --ops-navy: #364052;
+  --ops-navy-deep: #2c3545;
+  --ops-orange: #fca818;
+  --ops-canvas: #e6e8ec;
+  --background: #eef1f4;
+  --foreground: #364052;
   --card: #ffffff;
-  --card-foreground: #304050;
+  --card-foreground: #364052;
   --popover: #ffffff;
-  --popover-foreground: #304050;
-  --primary: #fcab22;
-  --primary-foreground: #304050;
+  --popover-foreground: #364052;
+  --primary: #364052;
+  --primary-foreground: #ffffff;
   --secondary: #eef1f4;
-  --secondary-foreground: #304050;
+  --secondary-foreground: #364052;
   --muted: #eef1f4;
-  --muted-foreground: #5a6a78;
-  --accent: #fff4d6;
-  --accent-foreground: #304050;
+  --muted-foreground: #5c6573;
+  --accent: #fff4e3;
+  --accent-foreground: #364052;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #c5ced6;
-  --input: #c5ced6;
-  --ring: #fcab22;
-  --chart-1: #fcab22;
-  --chart-2: #304050;
-  --chart-3: #5a6a78;
-  --chart-4: #f8b028;
-  --chart-5: #263240;
+  --border: #d5dae2;
+  --input: #d5dae2;
+  --ring: #fca818;
+  --chart-1: #364052;
+  --chart-2: #fca818;
+  --chart-3: #5c6573;
+  --chart-4: #c47a0a;
+  --chart-5: #2c3545;
   --radius: 0.625rem;
-  --sidebar: #304050;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #fcab22;
-  --sidebar-primary-foreground: #304050;
-  --sidebar-accent: #3c5164;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 12%);
-  --sidebar-ring: #fcab22;
+  --sidebar: #eef1f5;
+  --sidebar-foreground: #364052;
+  --sidebar-primary: #fca818;
+  --sidebar-primary-foreground: #364052;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #364052;
+  --sidebar-border: #d5dae2;
+  --sidebar-ring: #fca818;
 }
 
 .dark {
