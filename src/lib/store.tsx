@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { newId } from "@/lib/format";
+import { newId, nextIssueId } from "@/lib/format";
 import {
   addHardware,
   applyHardware,
@@ -28,7 +28,7 @@ import {
   snapshotForSync,
   type HubSyncPayload,
 } from "@/lib/hub-sync";
-import { STORAGE_KEY, cloneSeed, seedState } from "@/lib/seed";
+import { STORAGE_KEY, cloneSeed, hydrateHubState, seedState } from "@/lib/seed";
 import {
   applyReporterDraft,
   asReporterStore,
@@ -240,12 +240,10 @@ function persist(state: HubState) {
 function readPersisted(): HubState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return cloneSeed();
-    const parsed = JSON.parse(raw) as HubState;
-    if (!parsed || !Array.isArray(parsed.testCases) || !Array.isArray(parsed.plan)) return cloneSeed();
-    return parsed;
+    if (!raw) return hydrateHubState(null);
+    return hydrateHubState(JSON.parse(raw));
   } catch {
-    return cloneSeed();
+    return hydrateHubState(null);
   }
 }
 
@@ -634,7 +632,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...current,
         issues: [
           {
-            id: `ISS-${Math.floor(16 + Math.random() * 80)}`,
+            id: nextIssueId(current.issues.map((issue) => issue.id)),
             title: input.title,
             severity: input.severity,
             status: "OPEN",

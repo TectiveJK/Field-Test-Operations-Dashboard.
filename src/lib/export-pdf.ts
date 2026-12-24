@@ -37,7 +37,7 @@ import { summarizeSim, type SimStore } from "@/lib/sim-import";
 import { isAirframe, type Drone, type HubState } from "@/lib/types";
 import { APP_VERSION } from "@/lib/version";
 import { buildPdf, downloadPdf, type PdfSection } from "@/lib/pdf";
-import { readWeatherCache, weatherLine } from "@/lib/weather";
+import { formatWeatherClock, isWeatherStale, readWeatherCache, weatherLine } from "@/lib/weather";
 
 export type ExportPage =
   | "today"
@@ -67,7 +67,16 @@ const PAGE_TITLES: Record<ExportPage, string> = {
 
 function weatherValue(state: HubState) {
   const live = readWeatherCache();
-  if (live) return `${live.place}: ${weatherLine(live)}`;
+  if (live) {
+    const stamp = formatWeatherClock(live);
+    const stale = isWeatherStale(live);
+    const age = stamp
+      ? ` (${stale ? "last reading" : "updated"} ${stamp} Europe/Amsterdam)`
+      : stale
+        ? " (last reading; time not stored)"
+        : "";
+    return `${live.place}: ${weatherLine(live)}${age}`;
+  }
   return blank(state.weather);
 }
 
